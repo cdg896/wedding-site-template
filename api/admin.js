@@ -1,9 +1,10 @@
 // Admin tab data: who has visited, when, for how long, what they did, who hasn't visited yet,
-// visits where nobody signed in, and sign-ins that didn't work. Celeste and Perry only.
+// visits where nobody signed in, and sign-ins that didn't work. The couple only.
 const { send, handle } = require("../lib/http");
 const session = require("../lib/session");
 const { listGuests, normName, householdOf } = require("../lib/guests");
 const { STATUS_YES, STATUS_NO, NOT_ATTENDING_OPTION, BACH_TAG } = require("../lib/config");
+const isBachTag = (t) => !!BACH_TAG && t.toLowerCase().startsWith(BACH_TAG.toLowerCase());
 const { TYPES, isAdmin, listVisits } = require("../lib/visits");
 const { notify, notifyProblem } = require("../lib/notify");
 
@@ -36,7 +37,7 @@ module.exports = handle(async (req, res) => {
   const rsvps = guests.filter((g) => !isAdmin(g.name)).map((g) => {
     const plus = g.plusOne ? { name: g.plusName || "Guest", reply: reply(g.plusRsvp) || (g.status === STATUS_NO ? "Declined" : "") } : null;
     // Same rule as the site: a household is invited to the bach week if anyone in it has the tag.
-    const bachInvited = householdOf(guests, g).some((m) => m.invited.some((t) => t.toLowerCase().startsWith(BACH_TAG.toLowerCase())));
+    const bachInvited = householdOf(guests, g).some((m) => m.invited.some(isBachTag));
     return {
       guestId: g.id,
       name: g.name,
@@ -51,11 +52,11 @@ module.exports = handle(async (req, res) => {
     };
   });
   const count = (rows, pick) => rows.reduce((n, r) => n + pick(r), 0);
-  // Celeste and Perry don't RSVP to their own wedding, but they're part of the headcount:
+  // The couple don't RSVP to their own wedding, but they're part of the headcount:
   // they count as invited and coming (and as joining the bach week when their row has the tag).
   const hosts = guests.filter((g) => isAdmin(g.name));
   const hostCount = count(hosts, (g) => 1 + (g.plusOne ? 1 : 0));
-  const hostBach = count(hosts.filter((g) => g.invited.some((t) => t.toLowerCase().startsWith(BACH_TAG.toLowerCase()))), (g) => 1 + (g.plusOne ? 1 : 0));
+  const hostBach = count(hosts.filter((g) => g.invited.some(isBachTag)), (g) => 1 + (g.plusOne ? 1 : 0));
   const rsvpTotals = {
     invited: hostCount + count(rsvps, (r) => 1 + (r.plus ? 1 : 0)),
     attending: hostCount + count(rsvps, (r) => (r.wedding === "Attending" ? 1 : 0) + (r.plus && r.plus.reply === "Attending" ? 1 : 0)),

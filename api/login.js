@@ -2,6 +2,7 @@ const { send, body, handle } = require("../lib/http");
 const session = require("../lib/session");
 const { listGuests, findByName, normName } = require("../lib/guests");
 const { isAdmin, logFailedSignIn } = require("../lib/visits");
+const site = require("../lib/site");
 
 const pause = () => new Promise((r) => setTimeout(r, 600));
 
@@ -9,7 +10,7 @@ const pause = () => new Promise((r) => setTimeout(r, 600));
 // Runs alongside the usual pause, so it doesn't slow anyone down.
 async function failed({ name, device }, reason, { always = false } = {}) {
   const typed = String(name || "").trim();
-  // Your own typos aren't logged, but a wrong password on Celeste's or Perry's name always is.
+  // Your own typos aren't logged, but a wrong password on the couple's names always is.
   const record = isAdmin(typed) && !always ? Promise.resolve() : logFailedSignIn({ typed, reason, device }).catch((e) => console.error("visit log:", e.message));
   await Promise.all([pause(), record]);
 }
@@ -43,14 +44,14 @@ module.exports = handle(async (req, res) => {
   const { name, password } = input;
   const device = ["Phone", "Tablet", "Computer"].includes(input.device) ? input.device : "";
 
-  // Celeste and Perry sign in with their own admin password; the guest password and the magnet
+  // The couple sign in with their own admin password; the guest password and the magnet
   // answer never open their view.
   if (name && String(name).trim()) {
     const adminHits = findByName(await listGuests(), name).filter((h) => isAdmin(h.as));
     if (adminHits.length === 1) {
       if (!session.adminPasswordMatches(password)) {
         await failed({ name, device }, `Wrong admin password for ${adminHits[0].as}`, { always: true });
-        return send(res, 401, { error: "That password doesn't match. Reach out to Celeste & Perry if you don't have a password." });
+        return send(res, 401, { error: `That password doesn't match. Reach out to ${site.couple.names} if you don't have a password.` });
       }
       session.create(res, { id: adminHits[0].guest.id, name: adminHits[0].as });
       return send(res, 200, { ok: true });
@@ -62,10 +63,10 @@ module.exports = handle(async (req, res) => {
     if (session.isMagnetDecoy(password)) {
       const who = hits.length === 1 ? ` (the name matches ${hits[0].as})` : "";
       await failed({ name, device }, `Picked "${String(password).trim().toLowerCase()}" on the password hint${who}`);
-      return send(res, 401, { error: "Not quite. Take another look at the animal on your magnet." });
+      return send(res, 401, { error: (site.passwordHint && site.passwordHint.wrongChoice) || "Not quite. Try again." });
     }
     await failed({ name, device }, hits.length === 1 ? `Wrong password (the name matches ${hits[0].as})` : hits.length || !String(name || "").trim() ? "Wrong password" : "Wrong password, and the name doesn't match anyone on the guest list");
-    return send(res, 401, { error: "That password doesn't match. Reach out to Celeste & Perry if you don't have a password." });
+    return send(res, 401, { error: `That password doesn't match. Reach out to ${site.couple.names} if you don't have a password.` });
   }
   if (!name || !String(name).trim()) {
     await failed({ name, device }, "No name typed");

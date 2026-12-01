@@ -13,7 +13,7 @@ module.exports = handle(async (req, res) => {
   const input = await body(req);
   const tok = session.readVisitToken(input.token);
 
-  // Celeste and Perry: nothing recorded, and a visit they started before signing in is removed.
+  // the couple: nothing recorded, and a visit they started before signing in is removed.
   if (s && isAdmin(s.name)) {
     if (tok && tok.g === ANON) await dropVisit(tok.v).catch(() => {});
     return send(res, 200, { skip: true });

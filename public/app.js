@@ -1,13 +1,14 @@
-/* Celeste & Perry wedding site. Talks to /api/* which reads and writes Notion. */
+/* Wedding site. Talks to /api/* which reads and writes Notion. Per-site settings arrive as window.SITE (see scripts/build.js). */
 (function () {
   "use strict";
+  const SITE = window.SITE || {};
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Hotel photos by heading, slugged (e.g. "Montage Los Cabos" -> "montage-los-cabos"). Add a file to public/img/hotels and list it here.
-  const HOTEL_PHOTOS = {};
+  // Hotel photos by heading, slugged (e.g. "Montage Los Cabos" -> "montage-los-cabos"), from images.hotels in the site's settings.
+  const HOTEL_PHOTOS = SITE.hotelPhotos || {};
 
   let state = { party: null, content: null };
   // Admin preview: /?as=<guest row id>&n=<name> shows that guest's view. Read-only, never logged.
@@ -216,7 +217,7 @@
   }
 
   /* ---------------- admin ---------------- */
-  const when = (iso) => iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/Puerto_Rico", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+  const when = (iso) => iso ? new Date(iso).toLocaleString("en-US", { timeZone: SITE.adminTimezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
   const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m * 10) / 10} min`);
   // A guest's name on the Admin tab opens their view of the site in a new tab (read-only, not logged).
   const viewAs = (id, name) => `<a class="view-as" href="/?as=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}" target="_blank" rel="noopener" title="See the site as ${esc(name)}">${esc(name)}</a>`;
@@ -259,13 +260,13 @@
     }
   }
   $("#admRefresh").addEventListener("click", loadAdmin);
-  // Sends a test RSVP notification to Celeste and Perry in Notion and says whether it worked.
+  // Sends a test RSVP notification to the couple in Notion and says whether it worked.
   $("#admNotifyTest").addEventListener("click", async () => {
     const msg = $("#admNotifyMsg"), btn = $("#admNotifyTest");
     btn.disabled = true; msg.hidden = false; msg.textContent = "Sending…";
     try {
       const r = await api("/api/admin", { method: "POST" });
-      msg.textContent = r.ok ? "Sent. Check your Notion inbox (and Perry's) for a comment on the RSVP Log page." : r.error;
+      msg.textContent = r.ok ? "Sent. Check your Notion inbox for a comment on the RSVP Log page." : r.error;
     } catch (e) { msg.textContent = e.message; }
     btn.disabled = false;
   });
@@ -339,9 +340,9 @@
   });
 
   /* ---------------- rendering ---------------- */
-  // Countdown to the 4:30 PM ceremony, Cabo time
+  // Countdown to the ceremony (site settings: ceremony, with the location's UTC offset)
   function tickCountdown() {
-    const ms = Math.max(0, new Date("2027-10-22T16:30:00-07:00") - new Date());
+    const ms = Math.max(0, new Date(SITE.ceremony) - new Date());
     const mins = Math.floor(ms / 6e4);
     $("#cdDays").textContent = Math.floor(mins / 1440);
     $("#cdHours").textContent = Math.floor((mins % 1440) / 60);
@@ -422,7 +423,7 @@
     $("#previewBar").hidden = !party.previewOf;
     $("#previewName").textContent = party.previewOf || "";
     $("#signout").hidden = !!party.previewOf;
-    if (party.previewOf) document.title = `Viewing as ${party.previewOf} · Celeste & Perry`;
+    if (party.previewOf) document.title = `Viewing as ${party.previewOf} · ${SITE.names}`;
     renderFootNav();
     startTracking();
     $("#faqList").innerHTML = content.faq
@@ -516,7 +517,7 @@
     return `<div class="cal-add"><span class="label">Add it to your calendar</span>
       <div class="cal-btns"><a class="btn ghost" data-cal="google" href="${google}" target="_blank" rel="noopener">Google Calendar</a>
       <a class="btn ghost" data-cal="apple" href="webcal://${feed}">Apple or Outlook</a></div>
-      <a class="cal-dl" data-cal="file" href="${location.protocol}//${feed}" download="celeste-and-perry.ics">or download the file</a></div>`;
+      <a class="cal-dl" data-cal="file" href="${location.protocol}//${feed}" download="${esc(SITE.slug)}.ics">or download the file</a></div>`;
   }
 
   // Bach week reply: one answer per row in the household, plus how they'd like to pay.
@@ -552,7 +553,7 @@
     const anyYes = Object.values(picks).some((v) => v && v !== "no");
     const bachDeadline = state.content.settings.bachRsvpDeadline;
     form.innerHTML = `<div class="top"><span class="script">kindly reply</span><span class="label">to the bach week${bachDeadline ? ` by ${esc(bachDeadline)}` : ""}</span></div>
-      ${bach.kindNote ? `<div class="kind-note">${bach.kindNote}<small>Celeste &amp; Perry</small></div>` : ""}
+      ${bach.kindNote ? `<div class="kind-note">${bach.kindNote}<small>${esc(SITE.names)}</small></div>` : ""}
       ${rows}
       <div class="plan-wrap" ${anyYes ? "" : "hidden"}>
         ${bach.due ? `<p class="pay-due" id="payDue"></p>` : ""}
@@ -602,7 +603,7 @@
       ev("bachrsvp");
       sendVisit();
       const anyYes = members.some((m) => m.response !== "no");
-      renderBach(state.content.bach, { text: anyYes ? "You're in. We can't wait for the villa week." : "Thank you for letting us know. You'll be missed." });
+      renderBach(state.content.bach, { text: anyYes ? SITE.tripConfirmYes || "You're in. We can't wait." : "Thank you for letting us know. You'll be missed." });
     } catch (err) {
       btn.disabled = false;
       $("#bachSaved").textContent = err.message || "Something went wrong. Please try again.";
@@ -691,7 +692,7 @@
       <div class="share-head"><span class="label">Your share · ${who}</span></div>
       <div class="ledger">
         ${m.perTrip && m.calculated && m.perPerson == null && !m.tbd
-          ? `<div><span class="lk">Your stay</span><span class="lv" style="font-size:1.05rem">Oct 16 to 21</span></div>`
+          ? `<div><span class="lk">Your stay</span><span class="lv" style="font-size:1.05rem">${esc(SITE.tripDates)}</span></div>`
           : `<div><span class="lk">Nights at the villa</span><span class="lv">${m.nights}</span></div>`}
         ${m.room ? `<div><span class="lk">Your room</span><span class="lv" style="font-size:1.05rem">${esc(m.room)}</span></div>` : ""}
         ${m.tbd ? "" : breakdown}
@@ -708,11 +709,11 @@
   }
 
   function evImage(ev) {
-    // Match on the title only: subtitles like "for the wedding party" shouldn't pull in the Amara picture.
+    // Match on the title only: subtitles like "for the wedding party" shouldn't pull in a picture.
+    // Rules come from images.events in the site's settings, first match wins; an empty image means none.
     const t = String(ev.title || "").toLowerCase();
-    if (/rehearsal/.test(t)) return "";
-    if (/wedding|ceremony|amara/.test(t)) return "img/amara.webp";
-    return "";
+    const rule = (SITE.eventImages || []).find((r) => new RegExp(r.match, "i").test(t));
+    return rule && rule.image ? "img/" + rule.image : "";
   }
 
   function evRow(ev) {
@@ -837,7 +838,7 @@
       <p class="hint who-note">Your invitation is for the guests listed here. Questions about kids? See our <a href="#faq" data-goto="faq">FAQ</a>.</p>
       ${party.roomCovered && content.stay.covered && content.stay.covered.rsvp ? `<p class="covered"><span class="label">Taken care of</span>${content.stay.covered.rsvp}</p>` : ""}
       <div class="two">
-        <div class="field"><label for="arrive">Arriving</label><input id="arrive" type="date" min="2027-10-10" max="2027-10-23" value="${esc(party.arrival)}"></div>
+        <div class="field"><label for="arrive">Arriving</label><input id="arrive" type="date" min="${esc((SITE.arrival || {}).min || "")}" max="${esc((SITE.arrival || {}).max || "")}" value="${esc(party.arrival)}"></div>
         <div class="field"><label for="resort">Where you're staying</label><select id="resort"><option value="">Choose one</option>${party.hotels.map((h) => `<option ${party.hotel === h ? "selected" : ""}>${esc(h)}</option>`).join("")}</select></div>
       </div>
       <p class="hint">Shuttle stops depend on where everyone's staying, so please tell us where you booked. You can update it anytime.</p>

@@ -25,7 +25,7 @@ module.exports = handle(async (req, res) => {
   });
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-  res.setHeader("Content-Disposition", 'inline; filename="celeste-and-perry.ics"');
+  res.setHeader("Content-Disposition", `inline; filename="${require("../lib/site").slug}.ics"`);
   res.setHeader("Cache-Control", "no-store");
   res.end(ics);
 });

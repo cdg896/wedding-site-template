@@ -8,7 +8,7 @@ const { STATUS_YES, STATUS_NO, NOT_ATTENDING_OPTION, HOTELS, TIMEZONE_OFFSET } =
 
 const clean = (s, max = 500) => String(s || "").replace(/\s+/g, " ").trim().slice(0, max);
 
-// Replies close at the end of the deadline day, Cabo time.
+// Replies close at the end of the deadline day, wedding-location time.
 function pastDeadline(text) {
   if (!text) return false;
   const t = Date.parse(`${text} 23:59:59 GMT${TIMEZONE_OFFSET.replace(":", "")}`);

@@ -1,5 +1,5 @@
 // Everything the signed-in guest's page needs: their party and the site content.
-// Celeste and Perry can add ?as=<guest row id>&n=<name> to see exactly what that guest sees (read-only preview).
+// the couple can add ?as=<guest row id>&n=<name> to see exactly what that guest sees (read-only preview).
 const { send, handle } = require("../lib/http");
 const { isAdmin } = require("../lib/visits");
 const { normName } = require("../lib/guests");
@@ -14,7 +14,7 @@ module.exports = handle(async (req, res) => {
   const [guests, content] = await Promise.all([listGuests(), getContent()]);
   const url = new URL(req.url, "http://x");
   const asId = url.searchParams.get("as");
-  // Preview: only for Celeste and Perry, and only for someone on the guest list.
+  // Preview: only for the couple, and only for someone on the guest list.
   let viewer = s;
   let previewOf = null;
   if (asId) {
@@ -41,7 +41,7 @@ module.exports = handle(async (req, res) => {
   const { events, bach, ...rest } = content;
 
   // The bach section never leaves the server unless this household is tagged for it.
-  // While "Bach week visible: no" is set, only Celeste and Perry (signed in as themselves) see it.
+  // While "Bach week visible: no" is set, only the couple (signed in as themselves) see it.
   const bachOn = rest.settings.bachVisible || party.isAdmin;
   const myBach = bachOn ? bachView(members, me, bach.rate, viewer.name, { preview: party.isAdmin, perTrip: bach.perTrip }) : null;
   const bachOut = myBach ? { ...bach, days: bachDaysFor(bach, myBach.groups), mine: myBach } : null;

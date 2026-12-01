@@ -1,10 +1,13 @@
 {
-  "name": "celesteandperry",
+  "name": "wedding-site-template",
   "private": true,
-  "description": "Wedding website for Celeste & Perry, backed by Notion",
-  "engines": { "node": ">=20" },
+  "description": "Private wedding websites backed by Notion. One codebase, one folder per couple in sites/.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "node dev/server.js",
-    "test": "node dev/test.js"
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js && node dev/server.js",
+    "test": "node scripts/build.js && node dev/test.js"
   }
 }

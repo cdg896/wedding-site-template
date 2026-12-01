@@ -4,31 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Celeste & Perry</title>
-<meta name="description" content="Celeste and Perry are getting married in Cabo San Lucas, October 2027.">
-<meta property="og:title" content="Celeste & Perry">
-<meta property="og:description" content="Cabo San Lucas · October 2027">
-<meta property="og:image" content="https://celesteandperry.com/img/preview.jpg?v=2">
+<title>{{names}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{names}}">
+<meta property="og:description" content="{{place}} · {{dateLabel}}">
+<meta property="og:image" content="https://{{domain}}/img/{{previewImage}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://celesteandperry.com/">
+<meta property="og:url" content="https://{{domain}}/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23235f7d%27/%3E%3Ctext x=%2750%27 y=%2762%27 text-anchor=%27middle%27 font-family=%27Georgia%27 font-style=%27italic%27 font-size=%2738%27 fill=%27%23e9d7a6%27%3EC%26amp;P%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27{{faviconBg}}%27/%3E%3Ctext x=%2750%27 y=%2762%27 text-anchor=%27middle%27 font-family=%27Georgia%27 font-style=%27italic%27 font-size=%2738%27 fill=%27{{faviconText}}%27%3E{{faviconMono}}%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:ital,wght@0,300;0,400;0,500;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: a single sheet of cotton paper. The envelope opens, the card rises, and the guest's page reads like an engraved invitation with watercolor bleeding in from the Sea of Cortez. Single deliberate light theme. */
 :root{
-  --paper:#fdfbf6;
-  --linen:#f1eadc;
-  --ink:#1a2f4c;        /* magnet navy */
-  --sea:#2b8399;        /* manta teal */
-  --lagoon:#7fc3c9;
-  --mist:#dff0ef;
-  --sunset:#e39a7f;     /* proposal sky */
-  --gold:#b8955a;
-  --muted:#667489;
-  --hair:#e3d9c6;
+  --paper:{{theme.paper}};
+  --linen:{{theme.linen}};
+  --ink:{{theme.ink}};
+  --sea:{{theme.sea}};
+  --lagoon:{{theme.lagoon}};
+  --mist:{{theme.mist}};
+  --sunset:{{theme.sunset}};
+  --gold:{{theme.gold}};
+  --muted:{{theme.muted}};
+  --hair:{{theme.hair}};
+  --ink-soft:{{theme.inkSoft}};
+  --rust:{{theme.rust}}; --rust-soft:{{theme.rustSoft}}; --rust-wash:{{theme.rustWash}};
+  --sea-wash:{{theme.seaWash}}; --sun-wash:{{theme.sunWash}};
+  --wash-2:{{theme.wash.0}}; --wash-3:{{theme.wash.1}};
+  --bloom-sea-1:{{theme.bloomSea.0}}; --bloom-sea-2:{{theme.bloomSea.1}};
+  --bloom-deep-1:{{theme.bloomDeep.0}}; --bloom-deep-2:{{theme.bloomDeep.1}};
+  --bloom-sun-1:{{theme.bloomSun.0}}; --bloom-sun-2:{{theme.bloomSun.1}};
+  --bloom-sand-1:{{theme.bloomSand.0}}; --bloom-sand-2:{{theme.bloomSand.1}};
   --ok:#2e7a5a; --pending:#a26a2a;
   --display:"Playfair Display", Georgia, serif;
   --script:"Playfair Display", Georgia, serif;
@@ -55,10 +63,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* watercolor blooms: soft radial washes pushed through a displacement filter */
 .bloom{position:absolute;border-radius:50%;filter:url(#wc) blur(2px);pointer-events:none;opacity:.55;mix-blend-mode:multiply}
-.b-sea{background:radial-gradient(closest-side,#5fb3c2 0%,#9fd5d8 45%,transparent 100%)}
-.b-deep{background:radial-gradient(closest-side,#2b6f8d 0%,#6aaebf 50%,transparent 100%)}
-.b-sun{background:radial-gradient(closest-side,#f0b39b 0%,#f6d3c1 50%,transparent 100%)}
-.b-sand{background:radial-gradient(closest-side,#ead6b0 0%,#f3e8d2 50%,transparent 100%)}
+.b-sea{background:radial-gradient(closest-side,var(--bloom-sea-1) 0%,var(--bloom-sea-2) 45%,transparent 100%)}
+.b-deep{background:radial-gradient(closest-side,var(--bloom-deep-1) 0%,var(--bloom-deep-2) 50%,transparent 100%)}
+.b-sun{background:radial-gradient(closest-side,var(--bloom-sun-1) 0%,var(--bloom-sun-2) 50%,transparent 100%)}
+.b-sand{background:radial-gradient(closest-side,var(--bloom-sand-1) 0%,var(--bloom-sand-2) 50%,transparent 100%)}
 
 .btn{appearance:none;border:0;background:var(--ink);color:var(--paper);padding:.85rem 2rem;border-radius:2px;cursor:pointer;
   font-family:var(--label);font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;font-weight:500;transition:background .3s, transform .3s}
@@ -80,7 +88,7 @@ a.btn{display:inline-block;text-decoration:none}
 .opened .envelope{margin-top:calc(min(420px,88vw) * .23 + 20px)}
 .env-back{position:absolute;inset:0;background:var(--linen);border-radius:3px;box-shadow:0 30px 50px -28px rgba(26,47,76,.45),0 2px 0 rgba(26,47,76,.05)}
 .env-back::before{content:"";position:absolute;inset:0;border-radius:3px;background:
-  radial-gradient(80% 60% at 50% 0%, #2b8399 0%, #4c9fb2 40%, #a9d6da 75%, transparent 100%);opacity:.9;filter:url(#wc)}
+  radial-gradient(80% 60% at 50% 0%, var(--sea) 0%, var(--wash-2) 40%, var(--wash-3) 75%, transparent 100%);opacity:.9;filter:url(#wc)}
 .invite-card{position:absolute;left:6%;right:6%;top:5%;height:90%;z-index:2;background:#fff;
   display:grid;place-items:center;box-shadow:0 8px 22px -12px rgba(26,47,76,.45);
   transition:transform .7s .25s cubic-bezier(.3,.7,.2,1)}
@@ -121,7 +129,7 @@ a.btn{display:inline-block;text-decoration:none}
 .pw-help{justify-self:center;margin-top:-6px;border:0;background:none;padding:2px 4px;cursor:pointer;font-family:var(--body);font-style:italic;font-size:1rem;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
 .pw-help[hidden],.pw-pick[hidden]{display:none}
 .pw-pick{display:grid;gap:10px;margin-top:-4px}
-.pw-pick p{margin:0;color:#34496a;font-size:1rem}
+.pw-pick p{margin:0;color:var(--ink-soft);font-size:1rem}
 .pw-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pw-opts button{padding:.6rem .4rem;border:1px solid var(--hair);background:var(--paper);cursor:pointer;font-family:var(--label);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);transition:border-color .2s,background .2s}
 .pw-opts button:hover{border-color:var(--sea)}
@@ -164,7 +172,7 @@ section.band{position:relative;padding-block:clamp(48px,8vw,96px)}
 .tl-sub{text-align:center;font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,4.6vw,2.8rem);line-height:1.15;color:var(--ink);margin:0 0 36px;display:grid;justify-items:center;gap:10px}
 .tl-sub::after{content:"";width:64px;height:1px;background:var(--gold)}
 .tl-sub.next{margin-top:clamp(48px,7vw,72px)}
-.covered{border:1px solid var(--sea);background:#eef6f7;padding:16px 20px;text-align:center;font-family:var(--display);font-style:italic;color:var(--ink);font-size:1.08rem}
+.covered{border:1px solid var(--sea);background:var(--sea-wash);padding:16px 20px;text-align:center;font-family:var(--display);font-style:italic;color:var(--ink);font-size:1.08rem}
 #stayCovered{max-width:900px;margin:0 auto 28px}
 .covered .label{display:block;font-style:normal;margin-bottom:6px;color:var(--sea)}
 .hero-art img{width:100%;max-height:640px;object-fit:contain;mix-blend-mode:multiply}
@@ -228,7 +236,7 @@ section.band{position:relative;padding-block:clamp(48px,8vw,96px)}
 .ev-text{display:grid;gap:10px;min-width:0}
 .ev-text h3{font-size:clamp(1.6rem,3.4vw,2.2rem)}
 .ev-text .sub{font-family:var(--display);font-style:italic;color:var(--sea);font-size:1.12rem}
-.flag{justify-self:start;font-family:var(--label);font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:#9b4f36;border:1px solid #e7b9a5;padding:.2rem .6rem}
+.flag{justify-self:start;font-family:var(--label);font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rust);border:1px solid var(--rust-soft);padding:.2rem .6rem}
 dl.meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:4px 0 0}
 dl.meta dt{font-family:var(--label);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-top:.35rem}
 dl.meta dd{margin:0}
@@ -263,11 +271,11 @@ dl.meta dd{margin:0}
 .panel ol.steps{list-style:none;padding:0;margin:6px 0 0;counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 28px}
 .panel ol.steps li{counter-increment:step;position:relative;padding-top:44px}
 .panel ol.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;border:1px solid var(--sea);color:var(--sea);font-family:var(--display);font-size:1.05rem;display:grid;place-items:center}
-.panel .tip{border:1px solid var(--sea);background:#eef6f7;padding:12px 16px;border-radius:2px}
+.panel .tip{border:1px solid var(--sea);background:var(--sea-wash);padding:12px 16px;border-radius:2px}
 .panel .k{font-family:var(--display);font-style:italic;font-size:1.1rem;color:var(--sea);line-height:1.2}
 .callout{position:relative;padding:26px 28px}
 .callout::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mist);filter:url(#wc)}
-.callout.sun::before{background:#f9e3d7}
+.callout.sun::before{background:var(--sun-wash)}
 .callout h3{font-size:1.4rem;margin-bottom:6px}
 .resorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px}
 .resort{position:relative;padding:24px 22px;display:grid;gap:8px;align-content:start}
@@ -276,7 +284,7 @@ dl.meta dd{margin:0}
 .resort h3{font-size:1.6rem}
 .resort ul{margin:4px 0 6px;padding-left:1.1em;display:grid;gap:4px}
 .resort .access{font-family:var(--label);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sea)}
-.resort.adults .access{color:#9b4f36}
+.resort.adults .access{color:var(--rust)}
 .mapwrap{overflow-x:auto;max-width:860px;margin:0 auto}
 .map{width:100%;min-width:640px;height:auto;display:block;border:1px solid var(--hair)}
 details{border-bottom:1px solid var(--hair);padding:18px 0}
@@ -284,7 +292,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-family:var(--label);color:var(--sea);font-size:1.2rem;transition:transform .3s}
 details[open] summary::after{transform:rotate(45deg)}
-details p{margin-top:10px;color:#34496a;max-width:62ch}
+details p{margin-top:10px;color:var(--ink-soft);max-width:62ch}
 .faq{max-width:760px;margin:0 auto}
 .foot{text-align:center;display:grid;justify-items:center;gap:6px;padding-block:20px 0}
 .foot img{width:min(340px,80%);mix-blend-mode:multiply}
@@ -294,12 +302,12 @@ details p{margin-top:10px;color:#34496a;max-width:62ch}
 .resort-list{display:grid;gap:clamp(30px,5vw,56px)}
 .shuttles{max-width:980px;margin:0 auto clamp(40px,6vw,64px);display:grid;gap:18px;justify-items:center;text-align:center}
 .shuttles h3{font-size:clamp(1.6rem,3.4vw,2.1rem)}
-.shuttles .sh-intro{max-width:56ch;color:#34496a}
+.shuttles .sh-intro{max-width:56ch;color:var(--ink-soft)}
 .sh-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .sh-routes > div{padding:20px 24px;display:grid;gap:6px;align-content:start}
 .sh-routes > div + div{border-left:1px solid var(--hair)}
 .sh-k{font-family:var(--display);font-style:italic;font-size:1.25rem;color:var(--sea)}
-.sh-routes > div:nth-child(2) .sh-k{color:#9b4f36}
+.sh-routes > div:nth-child(2) .sh-k{color:var(--rust)}
 .sh-days{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 22px;text-align:left;max-width:720px;margin:6px 0 0}
 .sh-days dt{font-family:var(--label);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-top:.3rem}
 .sh-days dd{margin:0}
@@ -307,14 +315,14 @@ details p{margin-top:10px;color:#34496a;max-width:62ch}
 .zone{display:grid;gap:clamp(18px,3vw,28px)}
 .zone + .zone{padding-top:clamp(20px,4vw,36px);border-top:1px solid var(--hair)}
 .zone-head{--zc:var(--sea);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:center;width:100%;max-width:980px;margin:0 auto;padding:clamp(20px,3.5vw,32px) clamp(20px,4vw,40px);background:color-mix(in srgb,var(--zc) 9%,#fff);border-left:4px solid var(--zc);text-align:left}
-.zone-head.z2{--zc:#9b4f36}
+.zone-head.z2{--zc:var(--rust)}
 .zone-num{display:grid;place-items:center;width:clamp(58px,9vw,84px);aspect-ratio:1;border-radius:50%;border:2px solid var(--zc);color:var(--zc);font-family:var(--display);font-size:clamp(2rem,5vw,3rem);line-height:1}
 .zone-txt{display:grid;gap:6px;min-width:0}
 .zone-k{font-family:var(--label);font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--zc)}
 .zone-head h3{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1}
 .zone-pick{font-family:var(--display);font-size:1.12rem}
 .zone-pick .label{color:var(--zc)}
-.zone-about{color:#34496a}
+.zone-about{color:var(--ink-soft)}
 @media (max-width:600px){.zone-head{grid-template-columns:1fr;gap:10px}.zone-num{width:48px;font-size:1.7rem}}
 .hotel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,30px)}
 .hc{position:relative;display:grid;gap:10px;align-content:start;padding:clamp(22px,3vw,30px)}
@@ -333,9 +341,9 @@ dl.meta dt.wfh::before{content:"";display:inline-block;width:.7em;height:.7em;ma
 dl.meta dd.wfh{color:var(--sea);font-style:italic}
 .adm .rs{display:inline-block;font-family:var(--label);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;margin:2px 0;border:1px solid var(--hair);white-space:nowrap}
 .adm .rs.yes{color:#1f6b4f;border-color:#9cc9b4;background:#eef7f2}
-.adm .rs.no{color:#9b4f36;border-color:#e0b9a8;background:#fbf1ec}
+.adm .rs.no{color:var(--rust);border-color:var(--rust-soft);background:var(--rust-wash)}
 .adm .rs.wait{color:var(--muted);font-style:italic;text-transform:none;letter-spacing:0;font-family:inherit;font-size:.9rem;border:0;padding:0}
-.hc-note{font-size:.98rem;color:#9b4f36;font-style:italic}
+.hc-note{font-size:.98rem;color:var(--rust);font-style:italic}
 .hc a.book{justify-self:start;margin-top:4px;font-family:var(--label);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);text-decoration:none;padding-bottom:2px}
 .hc a.book:hover{color:var(--sea);border-color:var(--sea)}
 @media (max-width:520px){.hc dl{grid-template-columns:1fr;gap:2px}.hc dd{margin-bottom:8px}}
@@ -350,12 +358,12 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
 .rz-intro a.book{justify-self:start;margin-top:6px;font-family:var(--label);font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);text-decoration:none;padding-bottom:2px}
 .rz-intro a.book:hover{color:var(--sea);border-color:var(--sea)}
 .rz-facts{display:grid;gap:14px;min-width:0}
-.stay-lead{max-width:56ch;font-size:1.12rem;color:#34496a}
+.stay-lead{max-width:56ch;font-size:1.12rem;color:var(--ink-soft)}
 .booknotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px;margin:0 auto clamp(36px,6vw,60px);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .booknotes > div{padding:20px 24px;display:grid;gap:6px;align-content:start;text-align:center}
 .booknotes > div + div{border-left:1px solid var(--hair)}
 .bn-k{font-family:var(--display);font-style:italic;font-size:1.3rem;color:var(--sea)}
-.booknotes p{font-size:1rem;color:#34496a}
+.booknotes p{font-size:1rem;color:var(--ink-soft)}
 @media (max-width:720px){.booknotes{grid-template-columns:1fr}.booknotes > div + div{border-left:0;border-top:1px solid var(--hair)}}
 .rz-facts dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0}
 .rz-facts dt{font-family:var(--label);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-top:.3rem}
@@ -384,7 +392,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
   .tabs{grid-column:1/-1;grid-row:2;justify-content:flex-start}
 }
 
-.welcome{max-width:62ch;margin:0 auto;text-align:center;font-size:1.12rem;color:#34496a;display:grid;gap:10px}
+.welcome{max-width:62ch;margin:0 auto;text-align:center;font-size:1.12rem;color:var(--ink-soft);display:grid;gap:10px}
 .welcome-top .welcome{max-width:38ch;font-family:var(--display);font-size:clamp(1.35rem,2.8vw,1.8rem);line-height:1.4;color:var(--ink)}
 .welcome-top .welcome::before{content:"welcome";font-family:var(--display);font-style:italic;font-size:clamp(1.1rem,2.4vw,1.35rem);color:var(--sea)}
 .li{padding-left:1.1rem;position:relative}.li::before{content:"";position:absolute;left:0;top:.8em;width:6px;height:1px;background:var(--gold)}
@@ -411,7 +419,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
 .pay .pv{font-size:1.05rem;word-break:break-all;flex:1;text-align:right}
 .copy-btn{border:1px solid var(--hair);background:var(--paper);cursor:pointer;font-family:var(--label);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;padding:.4rem .7rem;color:var(--ink);white-space:nowrap}
 .copy-btn:hover{border-color:var(--sea);color:var(--sea)}
-.lead-c{max-width:58ch;margin:0 auto;text-align:center;color:#34496a;font-size:1.1rem}
+.lead-c{max-width:58ch;margin:0 auto;text-align:center;color:var(--ink-soft);font-size:1.1rem}
 .bach-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,5vw,56px);align-items:center}
 .bach-hero img{width:100%;mix-blend-mode:multiply}
 .stay-card{position:relative;padding:clamp(26px,4vw,40px);display:grid;gap:18px}
@@ -420,7 +428,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
 .bach-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:start}
 .ledger{display:grid;border-top:1px solid var(--hair)}
 .ledger > div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:baseline}
-.ledger .lk{color:#34496a}
+.ledger .lk{color:var(--ink-soft)}
 .ledger .lv{font-variant-numeric:tabular-nums lining-nums;font-family:var(--display);font-size:1.15rem;text-align:right}
 .ledger .total .lv{font-size:1.6rem}
 .ledger .total .lk{font-family:var(--display);font-size:1.15rem;color:var(--ink)}
@@ -477,15 +485,15 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
 /* The details: the price and what it covers first, then this household's share */
 .details-box .rate-line{display:grid;gap:4px;justify-items:center;text-align:center}
 .details-box .rate-line b{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,6vw,2.5rem);line-height:1.1;color:var(--ink)}
-.details-box .rate-line span{color:#34496a;font-size:1.02rem}
+.details-box .rate-line span{color:var(--ink-soft);font-size:1.02rem}
 .details-box .incl{display:grid;gap:6px}
-.details-box .incl p{margin:0;color:#34496a;line-height:1.6}
-.details-box .incl ul{margin:2px 0 0;padding-left:1.15em;display:grid;gap:5px;color:#34496a;line-height:1.5}
+.details-box .incl p{margin:0;color:var(--ink-soft);line-height:1.6}
+.details-box .incl ul{margin:2px 0 0;padding-left:1.15em;display:grid;gap:5px;color:var(--ink-soft);line-height:1.5}
 .details-box .incl li::marker{color:var(--gold, #b8955a)}
 .details-box .incl.not p{color:var(--muted)}
 .details-box .share-head{border-top:1px solid var(--hair);padding-top:18px;text-align:center}
 .card-pay{display:grid;gap:8px;justify-items:center;text-align:center;border-top:1px solid var(--hair);padding-top:16px;margin-top:4px}
-.card-pay p{margin:0;color:#34496a;font-size:.98rem;max-width:34rem}
+.card-pay p{margin:0;color:var(--ink-soft);font-size:.98rem;max-width:34rem}
 .card-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 /* Admin "view as" preview */
 .preview-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding-top:8px;padding-bottom:8px;background:var(--ink);color:#fffefb;font-size:.95rem;text-align:center}
@@ -515,9 +523,9 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
 .amen-card li{display:grid;grid-template-columns:minmax(130px,max-content) minmax(0,1fr);gap:2px 20px;padding:10px 0;border-top:1px solid var(--hair)}
 .amen-card li:first-child{border-top:0;padding-top:0}
 .amen-card li b{font-family:var(--display);font-weight:400;color:var(--ink)}
-.amen-card li span{color:#34496a}
+.amen-card li span{color:var(--ink-soft)}
 .amen-card li.solo{grid-template-columns:1fr}
-.amen-card p{color:#34496a;margin:0}
+.amen-card p{color:var(--ink-soft);margin:0}
 .amen-card li.solo b{font-family:inherit;font-weight:700}
 .amen-note{font-style:italic;color:var(--muted)!important;border-top:1px solid var(--hair);padding-top:12px}
 @media (max-width:900px){.amen{grid-template-columns:1fr}}
@@ -538,9 +546,9 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
 .adm td{padding:10px;border-bottom:1px solid var(--hair);vertical-align:top}
 .adm td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .adm tr.never td{color:var(--muted);font-style:italic}
-.adm td .pg,.adm td.pg{color:#34496a;font-size:.9rem}
+.adm td .pg,.adm td.pg{color:var(--ink-soft);font-size:.9rem}
 .adm tbody.visit tr:first-child td{border-bottom:0;padding-bottom:2px}
-.adm tr.tl td{color:#34496a;font-size:.86rem;line-height:1.5;padding-top:0}
+.adm tr.tl td{color:var(--ink-soft);font-size:.86rem;line-height:1.5;padding-top:0}
 .adm .anon{color:var(--muted);font-style:italic}
 @media (max-width:620px){.adm-stats{grid-template-columns:1fr 1fr}.adm .pg{display:none}}
 .kind-note{text-align:left;font-family:var(--body);font-style:normal;color:var(--ink);font-size:1.05rem;line-height:1.6;display:grid;gap:8px;padding:18px 20px;background:var(--mist);border:1px solid var(--lagoon);border-left:4px solid var(--sea);margin-bottom:6px}
@@ -574,7 +582,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
     <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="t"/>
     <feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
-  <symbol id="orn" viewBox="0 0 180 18"><path d="M2 9c18 0 18-6 36-6s18 12 36 12 18-12 36-12 18 12 36 12 18-6 32-6" fill="none" stroke="#b8955a" stroke-width="1"/><circle cx="90" cy="9" r="2.4" fill="#b8955a"/></symbol>
+  <symbol id="orn" viewBox="0 0 180 18"><path d="M2 9c18 0 18-6 36-6s18 12 36 12 18-12 36-12 18 12 36 12 18-6 32-6" fill="none" stroke="{{theme.gold}}" stroke-width="1"/><circle cx="90" cy="9" r="2.4" fill="{{theme.gold}}"/></symbol>
 </svg>
 
 <!-- ================= GATE ================= -->
@@ -585,25 +593,25 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
   <div class="gate-in" id="gateIn">
     <div class="gate-head">
       <span class="script">you're invited</span>
-      <h1>Celeste &amp; Perry</h1>
-      <span class="label">Cabo San Lucas · October 2027</span>
+      <h1>{{names}}</h1>
+      <span class="label">{{place}} · {{dateLabel}}</span>
     </div>
 
     <div class="envelope">
       <div class="env-back"></div>
-      <div class="invite-card"><span class="card-mono" aria-hidden="true">C<i>&amp;</i>P</span></div>
+      <div class="invite-card"><span class="card-mono" aria-hidden="true">{{monoItalic}}</span></div>
       <div class="pocket"></div>
       <div class="flap"></div>
       <button class="seal" id="seal" aria-label="Break the seal to open your invitation">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs>
-            <radialGradient id="wax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#4f93ad"/><stop offset=".45" stop-color="#235f7d"/><stop offset="1" stop-color="#14334f"/></radialGradient>
-            <radialGradient id="waxIn" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#2f7594"/><stop offset="1" stop-color="#173f5e"/></radialGradient>
+            <radialGradient id="wax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="{{theme.seal.0}}"/><stop offset=".45" stop-color="{{theme.seal.1}}"/><stop offset="1" stop-color="{{theme.seal.2}}"/></radialGradient>
+            <radialGradient id="waxIn" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="{{theme.sealInner.0}}"/><stop offset="1" stop-color="{{theme.sealInner.1}}"/></radialGradient>
           </defs>
           <path d="M50 3c9 0 13 5 20 6s13 4 16 11 1 12 5 19 4 13 1 20-9 9-11 16-6 12-14 14-12 1-18 3-12 4-19 0-7-9-13-13-12-6-13-14 3-12 1-19-3-14 2-20 12-5 18-11 15-12 25-12z" fill="url(#wax)"/>
-          <circle cx="50" cy="50" r="30" fill="url(#waxIn)" stroke="#5fa3bb" stroke-opacity=".5" stroke-width="1.2"/>
+          <circle cx="50" cy="50" r="30" fill="url(#waxIn)" stroke="{{theme.sealRing}}" stroke-opacity=".5" stroke-width="1.2"/>
           <circle cx="50" cy="50" r="26" fill="none" stroke="#0e2a44" stroke-opacity=".5" stroke-width="1"/>
-          <text x="50" y="57" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="19" fill="#e9d7a6">C&amp;P</text>
+          <text x="50" y="57" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="19" fill="{{theme.sealText}}">{{monogram}}</text>
         </svg>
       </button>
     </div>
@@ -614,16 +622,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
       <p style="color:var(--muted);margin-top:-6px">Enter your name to open your invitation.</p>
       <div class="field"><label for="guestName">Your name</label><input id="guestName" autocomplete="name" placeholder="First and last name" required></div>
       <div class="field"><label for="guestPass">Password</label><input id="guestPass" type="password" placeholder="Password" required></div>
-      <button type="button" class="pw-help" id="pwHelp">Don't have a password? Tap here</button>
-      <div class="pw-pick" id="pwPick" hidden>
-        <p>Your password is the animal on your save-the-date magnet.</p>
-        <div class="pw-opts" role="group" aria-label="Pick the animal on your magnet">
-          <button type="button" data-pw="turtle">Turtle</button>
-          <button type="button" data-pw="swordfish">Swordfish</button>
-          <button type="button" data-pw="manta">Manta</button>
-          <button type="button" data-pw="whale">Whale</button>
-        </div>
-      </div>
+{{passwordHint}}
       <p class="err" id="loginErr" role="alert"></p>
       <button class="btn" type="submit" id="loginBtn">Open my invitation</button>
     </form>
@@ -641,15 +640,15 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
       <button type="button" id="previewClose">Close preview</button>
     </div>
     <div class="nav-in gutter">
-      <span class="mono">C<b>&amp;</b>P</span>
+      <span class="mono">{{monoBold}}</span>
       <nav class="tabs" role="tablist" id="tabs">
-        <button role="tab" data-tab="home" aria-selected="true">Invitation</button>
-        <button role="tab" data-tab="bach" id="bachTab" hidden>The Bach Week</button>
-        <button role="tab" data-tab="schedule">The Wedding Weekend</button>
-        <button role="tab" data-tab="stay">Where to Stay</button>
-        <button role="tab" data-tab="travel">Travel</button>
-        <button role="tab" data-tab="faq">FAQ</button>
-        <button role="tab" data-tab="registry">Registry</button>
+        <button role="tab" data-tab="home" aria-selected="true">{{pages.home}}</button>
+        <button role="tab" data-tab="bach" id="bachTab" hidden>{{pages.bach}}</button>
+        <button role="tab" data-tab="schedule">{{pages.schedule}}</button>
+        <button role="tab" data-tab="stay">{{pages.stay}}</button>
+        <button role="tab" data-tab="travel">{{pages.travel}}</button>
+        <button role="tab" data-tab="faq">{{pages.faq}}</button>
+        <button role="tab" data-tab="registry">{{pages.registry}}</button>
         <button role="tab" data-tab="admin" id="adminTab" hidden>Admin</button>
       </nav>
       <button class="signout" id="signout">Sign out</button>
@@ -667,12 +666,12 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
           <div class="menv-wrap" id="bachEnvWrap" hidden>
             <button class="menv" type="button" data-open="bachInvite" aria-label="Open your bach week invitation">
               <span class="menv-back"></span>
-              <span class="menv-card"><em>the</em>Bach Week</span>
+              <span class="menv-card">{{trip.envelopeTitle}}</span>
               <span class="menv-pocket"></span>
               <span class="menv-flap"></span>
               <span class="menv-seal"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#menvSeal"/></svg></span>
             </button>
-            <span class="menv-label">The Bach Week<small>October 16 to 21</small></span>
+            <span class="menv-label">{{trip.name}}<small>{{trip.dates}}</small></span>
           </div>
           <div class="menv-wrap">
             <button class="menv" type="button" data-open="wedInvite" aria-label="Open your wedding invitation">
@@ -682,16 +681,16 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
               <span class="menv-flap"></span>
               <span class="menv-seal"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#menvSeal"/></svg></span>
             </button>
-            <span class="menv-label">The Wedding<small>October 22</small></span>
+            <span class="menv-label">The Wedding<small>{{copy.weddingDateShort}}</small></span>
           </div>
         </div>
         <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-          <radialGradient id="mwax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#4f93ad"/><stop offset=".45" stop-color="#235f7d"/><stop offset="1" stop-color="#14334f"/></radialGradient>
-          <radialGradient id="mwaxIn" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#2f7594"/><stop offset="1" stop-color="#173f5e"/></radialGradient>
+          <radialGradient id="mwax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="{{theme.seal.0}}"/><stop offset=".45" stop-color="{{theme.seal.1}}"/><stop offset="1" stop-color="{{theme.seal.2}}"/></radialGradient>
+          <radialGradient id="mwaxIn" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="{{theme.sealInner.0}}"/><stop offset="1" stop-color="{{theme.sealInner.1}}"/></radialGradient>
           <symbol id="menvSeal" viewBox="0 0 100 100">
             <path d="M50 3c9 0 13 5 20 6s13 4 16 11 1 12 5 19 4 13 1 20-9 9-11 16-6 12-14 14-12 1-18 3-12 4-19 0-7-9-13-13-12-6-13-14 3-12 1-19-3-14 2-20 12-5 18-11 15-12 25-12z" fill="url(#mwax)"/>
-            <circle cx="50" cy="50" r="30" fill="url(#mwaxIn)" stroke="#5fa3bb" stroke-opacity=".5" stroke-width="1.2"/>
-            <text x="50" y="57" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="19" fill="#e9d7a6">C&amp;P</text>
+            <circle cx="50" cy="50" r="30" fill="url(#mwaxIn)" stroke="{{theme.sealRing}}" stroke-opacity=".5" stroke-width="1.2"/>
+            <text x="50" y="57" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="19" fill="{{theme.sealText}}">{{monogram}}</text>
           </symbol></defs></svg>
       </section>
       <section class="band gutter" id="bachInvite" hidden>
@@ -708,7 +707,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
             <button class="btn" type="button" id="biBtn">See the bach week details</button>
             <button class="put-away" type="button" data-close="bachInvite">Put it back in the envelope</button>
           </article>
-          <div class="hero-art"><img src="img/villa.webp" alt="Watercolor of the villa"></div>
+          {{trip.heroArt}}
         </div>
       </section>
       <section class="band gutter" id="wedInvite" hidden>
@@ -716,12 +715,12 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
           <div class="bloom b-sea one"></div><div class="bloom b-sun two"></div>
           <article class="inv">
             <span class="dear" id="dear">Dear friend,</span>
-            <span class="label" id="invLead">Together with their families</span>
-            <div class="names" id="invNames"><span>Celeste Giraud</span><em>and</em><span>Perry Littrell Jr.</span></div>
-            <p class="copy" id="invCopy">request the pleasure of your company as they celebrate their marriage by the sea</p>
+            <span class="label" id="invLead">{{copy.invitationLead}}</span>
+            <div class="names" id="invNames">{{invNames}}</div>
+            <p class="copy" id="invCopy">{{copy.invitationCopy}}</p>
             <svg class="ornament" aria-hidden="true"><use href="#orn"/></svg>
-            <p class="when" id="invWhen">Friday, the twenty-second of October<br>two thousand twenty-seven</p>
-            <p class="where" id="invWhere">Amara De La Baja · Cabo San Lucas</p>
+            <p class="when" id="invWhen">{{copy.invitationWhen|raw}}</p>
+            <p class="where" id="invWhere">{{copy.invitationWhere}}</p>
             <div class="countdown" aria-label="Countdown">
               <div><b id="cdDays">0</b><span class="label">days</span></div>
               <div><b id="cdHours">0</b><span class="label">hours</span></div>
@@ -734,13 +733,13 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
       </section>
 
 
-      <div class="foot gutter"><img src="img/manta.webp" alt=""><span class="script">see you in Cabo</span></div>
+      <div class="foot gutter">{{footerImg}}<span class="script">{{copy.footerScript}}</span></div>
     </div>
 
     <!-- WEEKEND -->
     <div data-panel="schedule" hidden>
       <section class="band gutter">
-        <div class="head"><span class="script">the wedding weekend</span><h2>Four days in Cabo</h2><p style="font-style:italic;color:var(--muted)" id="schedNote">Times may shift a little as we get closer.</p></div>
+        <div class="head"><span class="script">the wedding weekend</span><h2>{{copy.weekendTitle}}</h2><p style="font-style:italic;color:var(--muted)" id="schedNote">Times may shift a little as we get closer.</p></div>
       </section>
       <section class="band gutter" style="padding-top:0">
         <div class="head"><span class="script">day by day</span><h2>The weekend</h2><svg class="ornament" aria-hidden="true"><use href="#orn"/></svg></div>
@@ -751,7 +750,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
           <div class="party">
             <span class="label">Your invitation includes</span>
             <div class="who" id="who"></div>
-            <div class="note" id="note" hidden><p id="noteText"></p><small>Celeste &amp; Perry</small></div>
+            <div class="note" id="note" hidden><p id="noteText"></p><small>{{names}}</small></div>
           </div>
           <form class="rcard" id="rsvp" novalidate></form>
         </div>
@@ -761,60 +760,11 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
     <!-- STAY -->
     <div data-panel="stay" hidden>
       <section class="band gutter">
-        <div class="head"><span class="script">where to stay</span><h2>Two easy zones</h2>
+        <div class="head"><span class="script">where to stay</span><h2>{{copy.stayTitle}}</h2>
           <div class="stay-lead" id="stayIntro"></div></div>
         <div class="covered" id="stayCovered" hidden></div>
         <div class="booknotes" id="bookNotes"></div>
-        <div class="mapwrap"><svg class="map" viewBox="0 98 760 207" role="img" aria-label="Illustrated map of Cabo San Lucas. Zone one is downtown around the marina and Médano Beach, with the shuttle pickup at Corazón Cabo. Zone two is the Tourist Corridor east along Highway 1: The Cape at Km 5, Amara De La Baja at Km 6.3, Grand Fiesta Americana at Km 10.3, Montage at Km 12.5, and Garza Blanca at Km 17.5, where the corridor shuttle starts. The downtown shuttle stops at The Cape on its way to Amara.">
-  <defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ea"/><stop offset="1" stop-color="#e9f4f3"/></linearGradient></defs>
-  <rect x="0" y="0" width="760" height="320" fill="url(#seaG)"/>
-  <path d="M0 168 C40 172 90 178 130 186 C175 195 215 210 250 228 C272 240 288 254 299 270 C305 256 312 244 320 234 C328 224 335 218 341 214 C348 210 352 210 358 212 C374 206 394 200 414 198 C442 196 468 198 492 204 C540 214 600 222 660 228 C700 232 730 236 760 240 V0 H0 Z" fill="#fbf6ec"/>
-  <g fill="none" stroke="#e6d8ba" stroke-width="1">
-    <path d="M168 150 C190 132 224 128 246 146"/><path d="M178 156 C198 142 222 140 238 152"/>
-    <path d="M232 196 C252 176 282 172 300 190"/><path d="M246 202 C262 188 282 186 294 198"/>
-  </g>
-  <path d="M341 214 C343 204 346 196 350 192 C355 195 357 204 358 212 Z" fill="#cfe8ea" stroke="#b8955a" stroke-width="1"/>
-  <path d="M0 168 C40 172 90 178 130 186 C175 195 215 210 250 228 C272 240 288 254 299 270 C305 256 312 244 320 234 C328 224 335 218 341 214 C348 210 352 210 358 212 C374 206 394 200 414 198 C442 196 468 198 492 204 C540 214 600 222 660 228 C700 232 730 236 760 240" fill="none" stroke="#b8955a" stroke-width="1.2"/>
-  <path d="M296 278 l4 -6 l3 6 Z M306 284 l3 -5 l3 5 Z" fill="#b8955a" opacity=".8"/>
-  <path d="M352 178 C440 166 560 168 640 176 C690 181 730 188 760 194" fill="none" stroke="#cdbb93" stroke-width="2.2"/>
-  <path d="M352 178 C300 160 230 156 150 164 C100 168 50 166 0 160" fill="none" stroke="#cdbb93" stroke-width="2.2"/>
-  <!-- zones -->
-  <ellipse cx="368" cy="216" rx="104" ry="40" fill="#2b8399" fill-opacity=".06" stroke="#2b8399" stroke-opacity=".45" stroke-dasharray="3 4"/>
-  <text x="380" y="124" text-anchor="middle" font-family="Jost,sans-serif" font-size="10" letter-spacing="2.4" fill="#2b8399">ZONE 1 · DOWNTOWN &amp; MÉDANO</text>
-  <text x="640" y="124" text-anchor="middle" font-family="Jost,sans-serif" font-size="10" letter-spacing="2.4" fill="#9b4f36">ZONE 2 · TOURIST CORRIDOR</text>
-  <text x="200" y="150" text-anchor="middle" font-family="Jost,sans-serif" font-size="9" letter-spacing="2.4" fill="#a99773">PEDREGAL</text>
-  <!-- planned shuttle routes -->
-  <path d="M380 199 C430 186 500 196 540 206 C550 206 556 203 561 202" fill="none" stroke="#2b8399" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>
-  <path d="M740 229 C710 224 690 220 684 219 C660 214 610 206 572 206" fill="none" stroke="#e39a7f" stroke-width="1.8" stroke-dasharray="2 6" stroke-linecap="round"/>
-  <!-- zone 1 hotels -->
-  <g fill="#2b8399"><circle cx="283" cy="244" r="4"/><circle cx="364" cy="208" r="4"/><circle cx="392" cy="193" r="4"/><circle cx="404" cy="200" r="4"/><circle cx="438" cy="196" r="4"/></g>
-  <circle cx="378" cy="204" r="6.5" fill="#fff" stroke="#2b8399" stroke-width="2.4"/>
-  <line x1="378" y1="211" x2="392" y2="246" stroke="#667489" stroke-width=".7"/>
-  <text x="400" y="262" text-anchor="middle" font-family="Playfair Display,serif" font-size="16" fill="#1a2f4c">Corazón Cabo</text><text x="400" y="277" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#2b8399">shuttle pickup</text>
-  <text x="350" y="152" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" fill="#1a2f4c">Marina</text><text x="350" y="166" text-anchor="middle" font-family="Playfair Display,serif" font-size="11" font-style="italic" fill="#667489">boat day</text>
-  <line x1="350" y1="170" x2="350" y2="196" stroke="#667489" stroke-width=".7"/>
-  <text x="262" y="270" text-anchor="end" font-family="Playfair Display,serif" font-size="13" fill="#1a2f4c">Sandos</text>
-  <!-- zone 2 -->
-  <circle cx="540" cy="213" r="4.5" fill="#9b4f36"/>
-  <text x="526" y="242" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" fill="#1a2f4c">The Cape</text><text x="526" y="256" text-anchor="middle" font-family="Jost,sans-serif" font-size="9" letter-spacing="1.5" fill="#667489">KM 5</text>
-  <path d="M566 200 l8 8 l-8 8 l-8 -8 Z" fill="#b8955a"/>
-  <text x="572" y="150" text-anchor="middle" font-family="Playfair Display,serif" font-size="16" fill="#1a2f4c">Amara De La Baja</text><text x="572" y="164" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#9b4f36">the wedding · km 6.3</text>
-  <line x1="566" y1="168" x2="566" y2="198" stroke="#667489" stroke-width=".7"/>
-  <circle cx="640" cy="225" r="4.5" fill="#9b4f36"/>
-  <text x="626" y="252" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" fill="#1a2f4c">Grand Fiesta</text><text x="626" y="266" text-anchor="middle" font-family="Jost,sans-serif" font-size="9" letter-spacing="1.5" fill="#667489">KM 10.3</text>
-  <circle cx="686" cy="227" r="4.5" fill="#9b4f36"/>
-  <text x="690" y="212" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" fill="#1a2f4c">Montage</text><text x="690" y="198" text-anchor="middle" font-family="Jost,sans-serif" font-size="9" letter-spacing="1.5" fill="#667489">KM 12.5</text>
-  <circle cx="742" cy="237" r="6.5" fill="#fff" stroke="#9b4f36" stroke-width="2.4"/>
-  <text x="752" y="262" text-anchor="end" font-family="Playfair Display,serif" font-size="14" fill="#1a2f4c">Garza Blanca</text><text x="752" y="276" text-anchor="end" font-family="Playfair Display,serif" font-size="12" font-style="italic" fill="#9b4f36">shuttle starts · km 17.5</text>
-  <text x="300" y="298" text-anchor="middle" font-family="Jost,sans-serif" font-size="9.5" letter-spacing="2.6" fill="#8b7a5c">LAND'S END</text>
-  <text x="70" y="292" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" font-style="italic" fill="#5b8a94">Pacific Ocean</text><text x="470" y="296" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" font-style="italic" fill="#5b8a94">Sea of Cortez</text>
-  <g font-family="Jost,sans-serif" font-size="9" letter-spacing="1.4" fill="#667489">
-    <line x1="22" y1="214" x2="46" y2="214" stroke="#2b8399" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/><text x="54" y="217">DOWNTOWN SHUTTLE</text>
-    <line x1="22" y1="230" x2="46" y2="230" stroke="#e39a7f" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/><text x="54" y="233">CORRIDOR SHUTTLE</text>
-    <text x="22" y="249" font-style="italic" letter-spacing=".6">routes planned, times to come</text>
-  </g>
-  <g transform="translate(28 122)" fill="#8b7a5c"><path d="M0 -12 L4 2 L0 -1 L-4 2 Z"/><text x="0" y="14" text-anchor="middle" font-family="Jost,sans-serif" font-size="9">N</text></g>
-</svg></div>
+        {{map}}
       </section>
       <section class="gutter shuttles" id="shuttles" hidden></section>
       <section class="gutter" style="padding-bottom:56px"><div class="resort-list" id="resortList"></div></section>
@@ -826,7 +776,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
     <!-- TRAVEL -->
     <div data-panel="travel" hidden>
       <section class="band gutter">
-        <div class="head"><span class="script">getting here</span><h2>Traveling to Cabo</h2></div>
+        <div class="head"><span class="script">getting here</span><h2>{{copy.travelTitle}}</h2></div>
         <div class="panels" id="travelList"></div>
       </section>
     </div>
@@ -845,24 +795,24 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
       <section class="band gutter">
         <div class="bach-hero">
           <div style="display:grid;gap:12px">
-            <span class="eyebrow label">October 16 to 21</span>
-            <h2 style="font-size:clamp(2.2rem,6vw,3.4rem)">The Bach Week</h2>
-            <div id="bachIntro" style="color:#34496a;font-size:1.1rem;display:grid;gap:10px"></div>
-            <div class="note" id="bachNote" hidden><p id="bachNoteText"></p><small>Celeste &amp; Perry</small></div>
+            <span class="eyebrow label">{{trip.dates}}</span>
+            <h2 style="font-size:clamp(2.2rem,6vw,3.4rem)">{{trip.name}}</h2>
+            <div id="bachIntro" style="color:var(--ink-soft);font-size:1.1rem;display:grid;gap:10px"></div>
+            <div class="note" id="bachNote" hidden><p id="bachNoteText"></p><small>{{names}}</small></div>
           </div>
-          <img src="img/villa.webp" alt="Watercolor of the villa on the cliffs above the Pacific at sunset">
+          {{trip.image}}
         </div>
       </section>
       <!-- The villa and its amenities: side by side on wider screens, stacked on phones -->
       <div class="villa-pair gutter">
         <section class="villa-col">
-          <div class="head"><span class="script">where we'll stay</span><h2>The Villa</h2><svg class="ornament" aria-hidden="true"><use href="#orn"/></svg></div>
+          <div class="head"><span class="script">where we'll stay</span><h2>{{trip.stayTitle}}</h2><svg class="ornament" aria-hidden="true"><use href="#orn"/></svg></div>
           <div class="villa-box">
             <dl class="villa-dl" id="villaDl"></dl>
           </div>
         </section>
         <section class="amen-col" id="amenWrap" hidden>
-          <div class="head"><span class="script">inside the villa</span><h2 id="amenTitle">All-inclusive amenities</h2><svg class="ornament" aria-hidden="true"><use href="#orn"/></svg></div>
+          <div class="head"><span class="script">{{trip.amenitiesScript}}</span><h2 id="amenTitle">All-inclusive amenities</h2><svg class="ornament" aria-hidden="true"><use href="#orn"/></svg></div>
           <div class="amen" id="amenities"></div>
         </section>
       </div>
@@ -879,13 +829,13 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
       </section>
     </div>
 
-    <!-- ADMIN (Celeste and Perry only) -->
+    <!-- ADMIN (the couple only) -->
     <div data-panel="admin" hidden>
       <section class="band gutter">
         <div class="head"><span class="script">just for us</span><h2>RSVPs</h2><p style="font-style:italic;color:var(--muted)">Straight from the guest list. Each row is one invitation, with their guest underneath.</p></div>
         <div class="adm-stats" id="admRsvpStats"></div>
         <div class="adm-wrap"><table class="adm" id="admRsvps"></table></div>
-        <div class="head" style="margin-top:clamp(40px,7vw,72px)"><span class="script">just for us</span><h2>Who's visited</h2><p style="font-style:italic;color:var(--muted)">Your own visits aren't counted. Times are Puerto Rico time. Tap a name to see the site as they do.</p></div>
+        <div class="head" style="margin-top:clamp(40px,7vw,72px)"><span class="script">just for us</span><h2>Who's visited</h2><p style="font-style:italic;color:var(--muted)">Your own visits aren't counted. Times are {{adminTimezoneLabel}}. Tap a name to see the site as they do.</p></div>
         <div class="adm-stats" id="admStats"></div>
         <div class="adm-wrap"><table class="adm" id="admPeople"></table></div>
         <h3 class="tl-sub next" style="font-size:clamp(1.5rem,3.6vw,2rem)">Every visit</h3>
@@ -917,6 +867,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
   </nav>
 </div>
 
+<script>window.SITE = {{siteJson|raw}};</script>
 <script src="/app.js"></script>
 </body>
 </html>
