@@ -1,0 +1,10 @@
+{
+  "name": "celesteandperry",
+  "private": true,
+  "description": "Wedding website for Celeste & Perry, backed by Notion",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node dev/server.js",
+    "test": "node dev/test.js"
+  }
+}
