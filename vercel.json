@@ -3,7 +3,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/*.js": {
-      "includeFiles": "sites/**"
+      "includeFiles": "{sites,dev}/**"
     }
   },
   "headers": [

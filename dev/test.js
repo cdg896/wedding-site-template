@@ -1,5 +1,8 @@
-// End-to-end check against the mock: `npm test`
+// End-to-end check against the mock: `npm test` (runs on the fixture example data)
+process.env.SITE = process.env.SITE || "fixture";
+process.env.NOTIFY_USER_IDS = process.env.NOTIFY_USER_IDS || "user-one,user-two";
 process.env.MOCK_NOTION = "1";
+require("../scripts/build");
 process.env.PORT = "3999";
 require("./server");
 const assert = require("assert");
@@ -17,7 +20,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
 
   r = await call("/api/login", { method: "POST", body: { name: "Sam Morgan", password: "wrong" } });
   assert.equal(r.status, 401);
-  r = await call("/api/login", { method: "POST", body: { name: "Nobody Here", password: "manta" } });
+  r = await call("/api/login", { method: "POST", body: { name: "Nobody Here", password: "heron" } });
   assert.equal(r.status, 404);
   // Password hint: decoy animals get a friendly nudge; the magnet animal works even if the texted password differs.
   r = await call("/api/login", { method: "POST", body: { name: "Sam Morgan", password: "Turtle" } });
@@ -26,14 +29,14 @@ async function call(path, { method = "GET", body, cookie } = {}) {
     const session = require("../lib/session");
     const saved = process.env.SITE_PASSWORD;
     process.env.SITE_PASSWORD = "something-else";
-    assert.ok(session.passwordMatches("Manta Ray") && session.passwordMatches(" manta ") && session.passwordMatches("something-else"), "magnet answer and real password both work");
+    assert.ok(session.passwordMatches("Blue Heron") && session.passwordMatches(" heron ") && session.passwordMatches("something-else"), "magnet answer and real password both work");
     assert.ok(!session.passwordMatches("whale") && !session.passwordMatches(""), "decoys and blanks don't");
     process.env.SITE_PASSWORD = saved;
   }
-  r = await call("/api/login", { method: "POST", body: { name: "jose perez", password: "Manta " } });
+  r = await call("/api/login", { method: "POST", body: { name: "jose perez", password: "Heron " } });
   assert.equal(r.status, 200, "accent, suffix and case insensitive");
 
-  r = await call("/api/login", { method: "POST", body: { name: "sam morgan", password: "manta" } });
+  r = await call("/api/login", { method: "POST", body: { name: "sam morgan", password: "heron" } });
   assert.equal(r.status, 200);
   const cookie = r.cookie;
   assert.ok(cookie.startsWith("cp_session="));
@@ -46,9 +49,9 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.equal(content.events.at(-1).title, "No Planned Events", "untagged event shown, sorted last");
   assert.equal(content.stay.resorts.length, 10);
   assert.deepEqual(content.stay.zones.map((z) => [z.title, z.hotels.length]), [["Downtown and Médano Beach", 6], ["The Tourist Corridor", 4]]);
-  assert.equal(content.stay.zones[0].pickup, "Corazón Cabo lobby");
+  assert.equal(content.stay.zones[0].pickup, "Corazón Vela lobby");
   assert.match(content.stay.zones[1].pickup, /^Garza Blanca/);
-  assert.deepEqual(content.stay.resorts.filter((r) => r.badge).map((r) => [r.name, r.badge]), [["Montage Los Cabos", "This is where we&#39;re staying"]]);
+  assert.deepEqual(content.stay.resorts.filter((r) => r.badge).map((r) => [r.name, r.badge]), [["Montage Puerto Vela", "This is where we&#39;re staying"]]);
   assert.deepEqual(content.stay.shuttles.routes.map(([k]) => k), ["Downtown route", "Corridor route"]);
   assert.deepEqual(content.stay.shuttles.days.map(([k]) => k), ["Welcome dinner", "Boat Day", "The wedding"]);
   assert.ok(!content.stay.callouts.some((c) => /shuttle/i.test(c.title)), "shuttles get their own section");
@@ -56,12 +59,12 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.equal(content.stay.notes.length, 5);
   assert.equal(content.home.invitation.length, 5);
   assert.equal(content.settings.rsvpDeadline, "July 1, 2027");
-  assert.ok(content.faq[1].html.includes('href="mailto:wedding@celestegiraud.com"'));
+  assert.ok(content.faq[1].html.includes('href="mailto:hello@example.com"'));
   console.log("events:", content.events.map((e) => `${e.date} ${e.title}`).join(" | "));
   console.log("callouts:", content.stay.callouts.map((c) => c.title).join(" | "));
 
   // A different guest must not see rehearsal
-  const j = await call("/api/login", { method: "POST", body: { name: "Jordan Rivera", password: "manta" } });
+  const j = await call("/api/login", { method: "POST", body: { name: "Jordan Rivera", password: "heron" } });
   const jr = await call("/api/guest", { cookie: j.cookie });
   assert.ok(!jr.data.content.events.some((e) => /rehearsal/i.test(e.title)), "Jordan does not see rehearsal");
   assert.equal(jr.data.party.plusOne, true);
@@ -71,19 +74,19 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.equal(r.status, 400, "must answer for everyone");
 
   // Can't write to someone outside the household
-  r = await call("/api/rsvp", { method: "POST", cookie, body: { members: [{ id: party.members[0].id, response: "yes" }, { id: party.members[1].id, response: "no" }, { id: "g1", response: "no" }], hotel: "Montage Los Cabos", arrival: "2027-10-20" } });
+  r = await call("/api/rsvp", { method: "POST", cookie, body: { members: [{ id: party.members[0].id, response: "yes" }, { id: party.members[1].id, response: "no" }, { id: "g1", response: "no" }], hotel: "Montage Puerto Vela", arrival: "2027-10-20" } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const { writes } = require("./mock");
   assert.ok(!writes.some((w) => w.id === "g1"), "never touches another household");
   assert.equal(r.data.party.members[0].response, "yes");
   assert.equal(r.data.party.members[1].response, "no");
-  assert.equal(r.data.party.hotel, "Montage Los Cabos");
+  assert.equal(r.data.party.hotel, "Montage Puerto Vela");
   // "Somewhere else" keeps what they typed; any other hotel clears it.
   r = await call("/api/rsvp", { method: "POST", cookie, body: { members: [{ id: party.members[0].id, response: "yes" }, { id: party.members[1].id, response: "no" }, { id: "g1", response: "no" }], hotel: "Somewhere else", hotelDetails: "  VIP Cliffside Villa ", arrival: "2027-10-20" } });
   assert.equal(r.status, 200);
   assert.equal(r.data.party.hotel, "Somewhere else");
   assert.equal(r.data.party.hotelDetails, "VIP Cliffside Villa");
-  r = await call("/api/rsvp", { method: "POST", cookie, body: { members: [{ id: party.members[0].id, response: "yes" }, { id: party.members[1].id, response: "no" }, { id: "g1", response: "no" }], hotel: "Montage Los Cabos", hotelDetails: "ignored", arrival: "2027-10-20" } });
+  r = await call("/api/rsvp", { method: "POST", cookie, body: { members: [{ id: party.members[0].id, response: "yes" }, { id: party.members[1].id, response: "no" }, { id: "g1", response: "no" }], hotel: "Montage Puerto Vela", hotelDetails: "ignored", arrival: "2027-10-20" } });
   assert.equal(r.data.party.hotelDetails, "", "cleared when a listed hotel is chosen");
   assert.deepEqual(r.data.party.members[0].events.sort(), party.rsvpEvents.slice().sort(), "accepting with no picks = all invited events");
 
@@ -100,8 +103,8 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.equal(mb.mine.total, 1250 * 2, "whole-trip price × people, not × nights");
   assert.equal(mb.perTrip, true);
   const vName = mb.villa.find(([k]) => k === "Name")[1];
-  assert.match(vName, /^<a href="https:\/\/example\.com\/villa-lands-end\/"[^>]*>Villa Land&#39;s End<\/a>$/, "villa name keeps its Notion link");
-  assert.ok(mb.villa.some(([k, v]) => k === "Area" && v === "Pedregal, Cabo San Lucas"), "plain values unchanged");
+  assert.match(vName, /^<a href="https:\/\/example\.com\/villa-solana\/"[^>]*>Villa Solana<\/a>$/, "villa name keeps its Notion link");
+  assert.ok(mb.villa.some(([k, v]) => k === "Area" && v === "Las Lomas, Puerto Vela"), "plain values unchanged");
   assert.equal(mb.mine.perTrip, true);
   assert.equal(mb.mine.balance, 2000);
   // The details box: rate, what's covered and what isn't; a [placeholder] line under Cost stays hidden
@@ -119,7 +122,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.deepEqual(mb.coversList, ["Your room for five nights", "A beach club day on Tuesday"], "Covers bullets, without the [placeholder] one");
   assert.ok(!mb.days.some((d) => /Hidden day|Not planned yet/.test(JSON.stringify(d))), "a day with a [bracketed] heading stays off the page");
   {
-    const celH = await call("/api/login", { method: "POST", body: { name: "Celeste Giraud", password: "admin-dev" } });
+    const celH = await call("/api/login", { method: "POST", body: { name: "Nora Ellis", password: "admin-dev" } });
     const evs = (await call("/api/guest", { cookie: celH.cookie })).data.content.events;
     assert.ok(evs.length && !evs.some((e) => /Hidden shower|Not planned yet/.test(JSON.stringify(e))), "a wedding event with a [bracketed] heading stays off the site");
   }
@@ -130,7 +133,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.equal(mb.card.rate, 0.05, "$15 per $300 is 5%");
   assert.equal(mb.mine.balance * mb.card.rate, 100, "fee on Sam's $2,000 remaining");
   {
-    const j2 = await call("/api/login", { method: "POST", body: { name: "Ross Smith", password: "manta" } });
+    const j2 = await call("/api/login", { method: "POST", body: { name: "Ross Smith", password: "heron" } });
     const rb = (await call("/api/guest", { cookie: j2.cookie })).data.content.bach.mine;
     assert.deepEqual(rb.cards, [], "no link, no card button");
     // "Bach Per Person" $1,000: each person coming pays that, so Ross and Lu share $2,000.
@@ -142,11 +145,11 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.deepEqual(mb.days.find((d) => d.title === "Girls lunch").who, ["Sam Morgan"], "For: Girls maps to the girls group");
   assert.equal(mb.days.find((d) => d.title === "Spa day").yours, true);
   assert.equal(mb.days.find((d) => d.title === "Spa day").optional, null, "no plus ones in the Morgan household");
-  const alex = await call("/api/login", { method: "POST", body: { name: "Alex Morgan", password: "manta" } });
+  const alex = await call("/api/login", { method: "POST", body: { name: "Alex Morgan", password: "heron" } });
   const ab = (await call("/api/guest", { cookie: alex.cookie })).data.content.bach;
   assert.deepEqual(ab.days.map((d) => d.title).slice(1, 4), ["Marlin fishing", "Spa day", "Girls lunch"], "Alex's own day first");
   // Ross (guest, guys) and Lu (plus one, girls): Lu's day is the optional one
-  const ross = await call("/api/login", { method: "POST", body: { name: "Ross Smith", password: "manta" } });
+  const ross = await call("/api/login", { method: "POST", body: { name: "Ross Smith", password: "heron" } });
   const rb = (await call("/api/guest", { cookie: ross.cookie })).data.content.bach;
   assert.deepEqual(rb.days.map((d) => d.title).slice(1, 4), ["Marlin fishing", "Spa day", "Girls lunch"]);
   assert.deepEqual(rb.days.find((d) => d.title === "Spa day").optional, { self: false, names: ["Lu Jones"] });
@@ -162,7 +165,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   const un = bachDaysFor({ days: rb.days.map(({ who, yours, optional, group, ...d }) => d) }, {});
   assert.deepEqual([...new Set(un.filter((d) => d.for).map((d) => d.group))].sort(), ["For the girls", "For the guys"]);
   {
-    // "Bach week visible" defaults to on; "Last updated" follows the newest edit, in Cabo time, ignoring the logs
+    // "Bach week visible" defaults to on; "Last updated" follows the newest edit, in Vela time, ignoring the logs
     assert.equal(content.settings.bachVisible, true);
     const { lastEdited } = require("../lib/content");
     assert.equal(lastEdited([
@@ -170,7 +173,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
       { type: "bulleted_list_item", last_edited_time: "2026-11-21T10:00:00.000Z", children: [{ type: "paragraph", last_edited_time: "2026-11-28T03:00:00.000Z" }] },
       { type: "child_database", last_edited_time: "2026-12-25T10:00:00.000Z" },
       { type: "child_page", last_edited_time: "2026-12-25T10:00:00.000Z" },
-    ]), "November 27, 2026", "Nov 28 03:00 UTC is still Nov 27 in Cabo; the logs don't count");
+    ]), "November 27, 2026", "Nov 28 03:00 UTC is still Nov 27 in Vela; the logs don't count");
   }
   {
     // Bach replies have their own deadline, and close after it like the wedding RSVP does
@@ -196,7 +199,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   br = await call("/api/bach-rsvp", { method: "POST", cookie: j.cookie, body: { members: [{ id: "g1", response: "yes" }], plan: "Pay in full" } });
   assert.equal(br.status, 404, "not invited to bach");
   // "Bach Cost TBD": the household sees no prices and can RSVP without a payment plan
-  const tess = await call("/api/login", { method: "POST", body: { name: "Tess Tbd", password: "manta" } });
+  const tess = await call("/api/login", { method: "POST", body: { name: "Tess Tbd", password: "heron" } });
   const tg = await call("/api/guest", { cookie: tess.cookie });
   assert.equal(tg.data.content.bach.mine.tbd, true, "TBD household flagged");
   br = await call("/api/bach-rsvp", { method: "POST", cookie: tess.cookie, body: { members: [{ id: "g7", response: "yes" }] } });
@@ -254,21 +257,21 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   an = await call("/api/track", { method: "POST", cookie: ross.cookie, body: { token: an.data.token, signedIn: true, seconds: 200,
     events: [{ ago: ago(0), k: "open" }, { ago: ago(2000), k: "seal" }, { ago: ago(30000), k: "signin" }, { ago: ago(31000), k: "page", v: "bach", s: 125 }, { ago: ago(50000), k: "env", v: "wedInvite" }, { ago: ago(55000), k: "bachrsvp" }] } });
   assert.ok(an.data.token, "visit handed over at sign-in");
-  // Celeste opening the site and then signing in: that visit is removed, not kept.
+  // Nora opening the site and then signing in: that visit is removed, not kept.
   const celAnon = await call("/api/track", { method: "POST", body: { events: [{ ago: ago(0), k: "open" }] } });
-  const celIn = await call("/api/login", { method: "POST", body: { name: "Celeste Giraud", password: "admin-dev" } });
+  const celIn = await call("/api/login", { method: "POST", body: { name: "Nora Ellis", password: "admin-dev" } });
   assert.equal((await call("/api/track", { method: "POST", cookie: celIn.cookie, body: { token: celAnon.data.token, signedIn: true, events: [{ ago: ago(0), k: "open" }] } })).data.skip, true);
   assert.equal(require("./mock").visits.filter((v) => !v.properties["Guest ID"] && v.properties.Type.select.name === "Didn't sign in").length, 1, "only the never-signed-in visit stays anonymous");
   // Sign-ins that don't work are recorded with the name typed and why, never the password.
-  await call("/api/login", { method: "POST", body: { name: "Jordan", password: "manta", device: "Phone" } });
-  await call("/api/login", { method: "POST", body: { name: "Sam Morgen", password: "manta" } });
-  await call("/api/login", { method: "POST", body: { name: "Celeste Giraud", password: "nope" } });
-  // The guest password and the magnet answer never open Celeste's or Perry's view, and the attempt is logged.
-  for (const pw of ["manta", "Manta Ray"]) assert.equal((await call("/api/login", { method: "POST", body: { name: "Celeste Giraud", password: pw } })).status, 401, "guest password can't open admin");
-  assert.equal((await call("/api/login", { method: "POST", body: { name: "Perry Littrell Jr.", password: "manta" } })).status, 401, "or Perry's");
-  assert.ok(require("./mock").visits.some((v) => /Wrong admin password for Celeste Giraud/.test(JSON.stringify(v.properties))), "admin attempts are logged");
+  await call("/api/login", { method: "POST", body: { name: "Jordan", password: "heron", device: "Phone" } });
+  await call("/api/login", { method: "POST", body: { name: "Sam Morgen", password: "heron" } });
+  await call("/api/login", { method: "POST", body: { name: "Nora Ellis", password: "nope" } });
+  // The guest password and the magnet answer never open Nora's or Theo's view, and the attempt is logged.
+  for (const pw of ["heron", "Blue Heron"]) assert.equal((await call("/api/login", { method: "POST", body: { name: "Nora Ellis", password: pw } })).status, 401, "guest password can't open admin");
+  assert.equal((await call("/api/login", { method: "POST", body: { name: "Theo Marsh Jr.", password: "heron" } })).status, 401, "or Theo's");
+  assert.ok(require("./mock").visits.some((v) => /Wrong admin password for Nora Ellis/.test(JSON.stringify(v.properties))), "admin attempts are logged");
   assert.equal((await call("/api/admin", { cookie: ross.cookie })).status, 404, "guests can't see admin");
-  const cel = await call("/api/login", { method: "POST", body: { name: "Celeste Giraud", password: "admin-dev" } });
+  const cel = await call("/api/login", { method: "POST", body: { name: "Nora Ellis", password: "admin-dev" } });
   assert.equal(cel.status, 200);
   const cb = (await call("/api/guest", { cookie: cel.cookie })).data.content.bach.mine;
   assert.equal(cb.preview, true, "admins preview the paying view");
@@ -281,19 +284,19 @@ async function call(path, { method = "GET", body, cookie } = {}) {
     // RSVP tracking: totals and one row per invitation, with bach replies for bach invitees only
     const rt = ad.rsvpTotals;
     const { isAdmin } = require("../lib/visits");
-    assert.ok(isAdmin("Perry Littrell Jr.") && isAdmin("perry littrell jr") && isAdmin("Celeste Giraud"), "hosts are admins");
-    assert.ok(!isAdmin("Perry Littrell Sr") && !isAdmin("Perry Littrell") && !isAdmin(""), "Perry's dad is not an admin");
+    assert.ok(isAdmin("Theo Marsh Jr.") && isAdmin("theo marsh jr") && isAdmin("Nora Ellis"), "hosts are admins");
+    assert.ok(!isAdmin("Theo Marsh Sr") && !isAdmin("Theo Marsh") && !isAdmin(""), "Theo's dad is not an admin");
     assert.ok(rt.invited >= ad.rsvps.length && rt.attending >= 1 && rt.bachInvited >= 1, "RSVP totals add up");
-    assert.ok(!ad.rsvps.some((x) => /^(Celeste|Perry)/.test(x.name)), "you two aren't listed as RSVP rows");
+    assert.ok(!ad.rsvps.some((x) => /^(Nora|Theo)/.test(x.name)), "you two aren't listed as RSVP rows");
     const people = ad.rsvps.reduce((n, x) => n + 1 + (x.plus ? 1 : 0), 0);
-    assert.equal(rt.invited, people + 2, "headcount includes Celeste and Perry");
+    assert.equal(rt.invited, people + 2, "headcount includes Nora and Theo");
     assert.ok(rt.attending >= 2 && rt.bachJoining >= 2, "the two of you count as coming");
     const rossRow = ad.rsvps.find((x) => x.name === "Ross Smith");
     assert.ok(rossRow && rossRow.bach && /^Joining/.test(rossRow.bach.reply), "bach reply shows");
     assert.ok(ad.rsvps.some((x) => !x.bach), "non-bach guests show no bach reply");
     assert.ok(ad.rsvps.find((x) => x.name === "Alex Morgan").bach, "household members of a bach invitee count as invited");
     assert.equal((await call("/api/track", { method: "POST", cookie: cel.cookie, body: { pages: ["home"], seconds: 10 } })).data.skip, true, "admin visits not recorded");
-    // "View as": Celeste sees exactly what a guest sees, and it isn't logged.
+    // "View as": Nora sees exactly what a guest sees, and it isn't logged.
     assert.ok(ad.summary.every((x) => x.guestId), "every admin row can open that guest's view");
     const asSam = (await call("/api/guest?as=g2&n=Sam%20Morgan", { cookie: cel.cookie })).data;
     assert.equal(asSam.party.previewOf, "Sam Morgan");
@@ -321,10 +324,10 @@ async function call(path, { method = "GET", body, cookie } = {}) {
     assert.ok(why.includes("Nobody Here: Name not found on the guest list"));
     assert.ok(why.includes("Jordan: Name not found on the guest list. Closest: Jordan Rivera"));
     assert.ok(why.includes("Sam Morgen: Name not found on the guest list. Closest: Sam Morgan"), "typos point to the guest");
-    assert.ok(why.includes("Celeste Giraud: Wrong admin password for Celeste Giraud"), "wrong passwords on admin names are logged");
+    assert.ok(why.includes("Nora Ellis: Wrong admin password for Nora Ellis"), "wrong passwords on admin names are logged");
     assert.ok(!JSON.stringify(require("./mock").visits).includes("nope"), "passwords never saved");
   }
-  const luIn = await call("/api/login", { method: "POST", body: { name: "Lu Jones", password: "manta" } });
+  const luIn = await call("/api/login", { method: "POST", body: { name: "Lu Jones", password: "heron" } });
   const lb = (await call("/api/guest", { cookie: luIn.cookie })).data.content.bach;
   assert.deepEqual(lb.days.map((d) => d.title).slice(1, 4), ["Spa day", "Girls lunch", "Marlin fishing"], "Lu's own days first");
   assert.equal(lb.days.find((d) => d.title === "Spa day").optional.self, true);
@@ -338,7 +341,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   assert.ok(jr.data.content.registry.amazon.startsWith("https://"));
 
   // Partner can sign in with the Plus One Name and is greeted by name
-  const lu = await call("/api/login", { method: "POST", body: { name: "lu jones", password: "manta" } });
+  const lu = await call("/api/login", { method: "POST", body: { name: "lu jones", password: "heron" } });
   assert.equal(lu.status, 200);
   const lr = await call("/api/guest", { cookie: lu.cookie });
   assert.equal(lr.data.party.me, "Lu Jones");
@@ -358,7 +361,7 @@ async function call(path, { method = "GET", body, cookie } = {}) {
   {
     const fs = require("fs"), os = require("os"), path = require("path");
     const renamed = path.join(os.tmpdir(), "content-bach-week.txt");
-    fs.writeFileSync(renamed, fs.readFileSync(path.join(__dirname, "content.txt"), "utf8").replace("# Bach Party", "# Bach Week"));
+    fs.writeFileSync(renamed, fs.readFileSync(path.join(__dirname, "..", "sites", "fixture", "demo", "content.txt"), "utf8").replace("# Bach Party", "# Bach Week"));
     const { execFileSync } = require("child_process");
     const out = execFileSync(process.execPath, ["-e", `
       process.env.MOCK_NOTION = "1"; process.env.MOCK_CONTENT = ${JSON.stringify(renamed)};
@@ -367,21 +370,21 @@ async function call(path, { method = "GET", body, cookie } = {}) {
     const r = JSON.parse(out);
     assert.ok(r.inv > 0 && r.days > 0 && r.rate > 0, "bach content found under a 'Bach Week' heading: " + out);
   }
-  // RSVP notifications: each RSVP posts a comment on the RSVP Log page @mentioning Celeste and Perry.
+  // RSVP notifications: each RSVP posts a comment on the RSVP Log page @mentioning Nora and Theo.
   {
     const { comments } = require("./mock");
     const text = (c) => c.rich_text.filter((r) => r.type === "text").map((r) => r.text.content).join("");
     const ids = (c) => c.rich_text.filter((r) => r.type === "mention").map((r) => r.mention.user.id);
     const bachPing = comments.find((c) => /Bach week RSVP from Ross Smith/.test(text(c)));
-    assert.ok(bachPing, "a bach RSVP pings Celeste and Perry");
-    assert.deepEqual(ids(bachPing), ["3c82b7a7-ac8c-487a-a9af-1bc7b404423a", "211cd0cc-abc0-42f0-89d6-5fcfd9c86a3c"]);
-    assert.equal(bachPing.parent.page_id, "4022dad913f381c3a34bc922e98838b8", "on the RSVP Log page");
+    assert.ok(bachPing, "a bach RSVP pings Nora and Theo");
+    assert.deepEqual(ids(bachPing), ["user-one", "user-two"]);
+    assert.equal(bachPing.parent.page_id, require("../lib/config").RSVP_LOG_PAGE_ID, "on the RSVP Log page");
     assert.ok(comments.some((c) => /Wedding RSVP from /.test(text(c))), "a wedding RSVP pings too");
-    const celN = await call("/api/login", { method: "POST", body: { name: "Celeste Giraud", password: "admin-dev" } });
+    const celN = await call("/api/login", { method: "POST", body: { name: "Nora Ellis", password: "admin-dev" } });
     const t1 = await call("/api/admin", { method: "POST", cookie: celN.cookie });
     assert.equal(t1.data.ok, true, "test notification from the Admin tab");
     assert.ok(/Test from the Admin tab/.test(text(comments[comments.length - 1])));
-    const rossN = await call("/api/login", { method: "POST", body: { name: "Ross Smith", password: "manta" } });
+    const rossN = await call("/api/login", { method: "POST", body: { name: "Ross Smith", password: "heron" } });
     assert.equal((await call("/api/admin", { method: "POST", cookie: rossN.cookie })).status, 404, "guests can't send test notifications");
     process.env.MOCK_NO_COMMENTS = "1";
     const t2 = await call("/api/admin", { method: "POST", cookie: celN.cookie });
@@ -389,6 +392,22 @@ async function call(path, { method = "GET", body, cookie } = {}) {
     const r2 = await call("/api/bach-rsvp", { method: "POST", cookie: rossN.cookie, body: { members: [{ id: "g5", response: "yes" }], plan: "8 payments" } });
     assert.equal(r2.status, 200, "an RSVP still goes through if the notification fails");
     delete process.env.MOCK_NO_COMMENTS;
+  }
+  // Drafts: "[Draft] X" never reaches guests; in the couple's draft preview it replaces X.
+  {
+    const { applyDrafts } = require("../lib/content");
+    const rt = (t) => [{ plain_text: t, annotations: {}, href: null }];
+    const h = (n, t) => ({ type: "heading_" + n, ["heading_" + n]: { rich_text: rt(t) } });
+    const p = (t) => ({ type: "paragraph", paragraph: { rich_text: rt(t) } });
+    const page = [h(1, "Events"), h(2, "Welcome Dinner"), p("Time: 7 PM"), h(2, "[Draft] Welcome Dinner"), p("Time: 8 PM"),
+      h(2, "[Draft] Farewell Brunch"), p("Time: 10 AM"), h(2, "The Wedding"), p("Time: 5 PM"), h(1, "FAQ"), h(2, "Welcome Dinner"), p("FAQ answer")];
+    const text = (bs) => bs.map((b) => b[b.type].rich_text[0].plain_text).join(" | ");
+    assert.equal(text(applyDrafts(page, false)), "Events | Welcome Dinner | Time: 7 PM | The Wedding | Time: 5 PM | FAQ | Welcome Dinner | FAQ answer", "guests see no drafts");
+    assert.equal(text(applyDrafts(page, true)), "Events | Welcome Dinner | Time: 8 PM | Farewell Brunch | Time: 10 AM | The Wedding | Time: 5 PM | FAQ | Welcome Dinner | FAQ answer",
+      "draft replaces its section, a new draft is added, and a same-named section under another heading is untouched");
+    const guestDrafts = await call("/api/guest?drafts=1", { cookie });
+    assert.equal(guestDrafts.status, 200);
+    assert.ok(!guestDrafts.data.party.drafts, "guests can't turn on the draft preview");
   }
   console.log("All checks passed");
   process.exit(0);

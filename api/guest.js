@@ -11,8 +11,10 @@ module.exports = handle(async (req, res) => {
   const s = session.read(req);
   if (!s) return send(res, 401, { error: "Please sign in." });
 
-  const [guests, content] = await Promise.all([listGuests(), getContent()]);
   const url = new URL(req.url, "http://x");
+  // ?drafts=1: the couple preview sections marked [Draft] in Notion. Anyone else gets the live page.
+  const drafts = url.searchParams.get("drafts") === "1" && isAdmin(s.name);
+  const [guests, content] = await Promise.all([listGuests(), getContent({ drafts })]);
   const asId = url.searchParams.get("as");
   // Preview: only for the couple, and only for someone on the guest list.
   let viewer = s;
@@ -37,6 +39,7 @@ module.exports = handle(async (req, res) => {
   party.me = viewer.name || me.name;
   party.isAdmin = !previewOf && isAdmin(party.me);
   party.previewOf = previewOf;
+  party.drafts = drafts;
   party.calToken = session.calToken({ id: me.id, n: viewer.name || me.name }); // greet whoever signed in, even if it was a partner's sign-in name
   const { events, bach, ...rest } = content;
 

@@ -1,6 +1,57 @@
-# celesteandperry.com
+# Wedding site template
 
-Wedding website for Celeste & Perry. Guests sign in with their name and a shared
+Private, Notion-backed wedding websites. Guests sign in with their name and a shared password, see only the
+events they're invited to, and RSVP. Everything guests read comes from Notion.
+
+One codebase serves every couple. Everything that belongs to one wedding lives in its own folder:
+
+| What | Where |
+| --- | --- |
+| Names, date, Notion links, events, hotels, colors, password hint, page wording | `sites/<slug>/site.js` |
+| Watercolors, link preview image | `sites/<slug>/img/` |
+| Optional illustrated map | `sites/<slug>/map.svg` |
+| Example content and guests (tests, and demo sites that run without Notion) | `sites/<slug>/demo/` |
+
+`sites/demo` is a made-up wedding (Ava & Mateo, Tulum) for Reels and planner demos.
+`sites/fixture` is a made-up couple (Nora & Theo) whose example data exercises every feature; `npm test` runs on it.
+
+## Adding a client
+
+```
+NOTION_TOKEN=ntn_... NOTION_PARENT_PAGE=<page id> VERCEL_TOKEN=... \
+  node scripts/new-client.js --slug ava-mateo --names "Ava & Mateo" --full "Ava Laurent|Mateo Reyes" \
+  --place "Tulum, Mexico" --date 2027-05-15 --time 17:00 --offset -05:00 --domain avaandmateo.com
+```
+
+This copies `sites/demo` to `sites/<slug>` with their details, creates their Notion pages (Website Content with
+starter copy, Planned Guest List, Website Visits, RSVP Log) under the parent page, and creates their Vercel
+project with every environment variable. Without the tokens it does only the parts it can and prints the rest.
+Add `--dry-run` to see what it would do.
+
+Then fill in `sites/<slug>/site.js` (events, hotels, password hint, colors), run
+`node scripts/preview-image.js . <slug>` for their link preview, and push. Vercel deploys on the push.
+
+## Editing a live site safely
+
+Write the change as a new section whose heading starts with `[Draft]` (for example `## [Draft] Welcome Dinner`)
+right under the section it replaces. Guests never see it. The couple open **Preview drafts** on the Admin tab
+(`/?drafts=1`) to see the page with the draft in place. To publish, delete the old section and remove `[Draft]`
+from the new heading. Guest list changes are data, not drafts, and show up within 20 seconds.
+
+## Running it
+
+- `SITE=demo npm run dev` serves the demo at http://localhost:3000 with no Notion (add `MOCK_NOTION=1`). Guest password: `bougainvillea`.
+- `npm test` runs the end-to-end checks against the fixture's example data. `SITE=demo npm run build` builds the demo.
+- `npm run build` (what Vercel runs) fills `template/index.html` for `SITE` and copies its images into `public/`.
+
+A demo deployment sets `MOCK_NOTION=1`: it runs on the example data, and replies are kept in memory only.
+
+---
+
+The rest of this file describes how the site behaves, using Nora & Theo's site as the example.
+
+
+Example: Nora & Theo's site. Guests sign in with their name and a shared
 password, see their own invitation, and RSVP. Everything guests read comes from
 Notion, and RSVPs are written back to the Notion guest list.
 
@@ -54,5 +105,5 @@ Website Content page (••• → Connections).
 - **Health check:** visit /api/health to confirm every guest list column the site writes to still exists. It lists only column names, never guest data. Run it after renaming or deleting columns in Notion.
 - FAQ entries with a bracketed blank like "[what's included]" stay hidden on the site until the blank is filled in.
 - **RSVP Log:** every wedding and bach RSVP is also written as plain text to the "RSVP Log" page (inside Website Content), before the guest list is updated. If the page is moved, share it with the Wedding Website connection again; /api/health reports whether it's reachable.
-- **RSVP notifications:** every wedding or bach RSVP is written to the RSVP Log page and posts a comment there @mentioning Celeste and Perry (Notion inbox + phone push). Needs the "Insert comments" capability on the Wedding Website connection. The Admin tab has a "Send a test notification" button. NOTIFY_USER_IDS in lib/config.js lists who gets pinged.
-- **Visits and Admin tab:** every visit is a row in the "Website Visits" database inside Website Content: who, when it started and was last active, minutes on screen, pages, device, **Type** (Signed in, Already signed in, Didn't sign in, Sign-in failed) and a **Timeline** of everything they did in order (opened the site, touched the seal, signed in, each page with time on it, envelopes opened, RSVPs sent, calendar added). Recording starts on the sign-in screen, so people who open the site but never get in show as "Didn't sign in"; if they do sign in, that same visit becomes theirs. Every sign-in that doesn't work gets a "Sign-in failed" row with the name typed and why in **Details** (wrong password, name not found plus the closest guest name, more than one match). Passwords are never saved. Celeste and Perry (ADMINS in lib/config.js) see all of it on the Admin tab; their own visits and sign-in typos aren't recorded. Clicking a guest's name on the Admin tab opens the site as that guest sees it, in a new tab (/?as=<row id>&n=<name>): same invitations, events, bach share and card link. A banner marks it as a preview, replies can't be sent from it, envelopes opened there don't affect your own, and nothing is logged.
+- **RSVP notifications:** every wedding or bach RSVP is written to the RSVP Log page and posts a comment there @mentioning Nora and Theo (Notion inbox + phone push). Needs the "Insert comments" capability on the Wedding Website connection. The Admin tab has a "Send a test notification" button. NOTIFY_USER_IDS in lib/config.js lists who gets pinged.
+- **Visits and Admin tab:** every visit is a row in the "Website Visits" database inside Website Content: who, when it started and was last active, minutes on screen, pages, device, **Type** (Signed in, Already signed in, Didn't sign in, Sign-in failed) and a **Timeline** of everything they did in order (opened the site, touched the seal, signed in, each page with time on it, envelopes opened, RSVPs sent, calendar added). Recording starts on the sign-in screen, so people who open the site but never get in show as "Didn't sign in"; if they do sign in, that same visit becomes theirs. Every sign-in that doesn't work gets a "Sign-in failed" row with the name typed and why in **Details** (wrong password, name not found plus the closest guest name, more than one match). Passwords are never saved. Nora and Theo (ADMINS in lib/config.js) see all of it on the Admin tab; their own visits and sign-in typos aren't recorded. Clicking a guest's name on the Admin tab opens the site as that guest sees it, in a new tab (/?as=<row id>&n=<name>): same invitations, events, bach share and card link. A banner marks it as a preview, replies can't be sent from it, envelopes opened there don't affect your own, and nothing is logged.

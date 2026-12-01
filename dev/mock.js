@@ -1,7 +1,11 @@
-// Fake Notion API for local testing. Example guests only.
+// Fake Notion API for local testing and for demo sites (MOCK_NOTION=1). Example guests only.
+// Each site's example data lives in sites/<SITE>/demo/: content.txt (the Website Content page) and guests.js.
+// Replies are kept in memory, so a demo deployment forgets them when it restarts.
 const fs = require("fs");
 const path = require("path");
-const { PROPS } = require("../lib/config");
+const { PROPS, VISITS_DB_ID } = require("../lib/config");
+const site = require("../lib/site");
+const demoDir = path.join(__dirname, "..", "sites", site.slug, "demo");
 
 const rt = (s) => (s ? [{ plain_text: s, annotations: {}, href: null }] : []);
 const block = (type, text) => ({ type, [type]: { rich_text: rt(text) } });
@@ -18,7 +22,7 @@ const blockOf = (type, text) => ({ type, [type]: { rich_text: richOf(text) } });
 // Lines: "# " h1, "## " h2, "#### " h4, "- " bullet, "1. " numbered, "> " quote, "  - " bullet nested under the one above.
 let built = null;
 function contentBlocks() {
-  const lines = fs.readFileSync(process.env.MOCK_CONTENT || path.join(__dirname, "content.txt"), "utf8").split("\n").filter(Boolean);
+  const lines = fs.readFileSync(process.env.MOCK_CONTENT || path.join(demoDir, "content.txt"), "utf8").split("\n").filter(Boolean);
   const top = [];
   const byId = {};
   let lastTop = null;
@@ -85,16 +89,7 @@ function row(id, name, { household = "", plusOne = false, invited = [], note = "
   };
 }
 
-const ALL = ["Welcome Dinner 10/20/2027", "Boat Day 10/21/2027", "Ceremony and Reception 10/22/2027"];
-const db = [
-  row("g1", "Jordan Rivera", { plusOne: true, invited: ALL, note: "We can't wait to have you in Cabo." }),
-  row("g2", "Sam Morgan", { household: "Morgan", invited: [...ALL, "Rehearsal Dinner 10/21/2027", "Bach Party 10/16–10/21/2027"], note: "You're joining us for the rehearsal dinner too.", bach: { card: "https://pay.example.com/sam", paid: 500, room: "Ocean room", girls: ["Guest"], note: "Spa day is on us." } }),
-  row("g3", "Alex Morgan", { household: "morgan ", invited: [...ALL, "Rehearsal Dinner 10/21/2027"], bach: { guys: ["Guest"] } }),
-  row("g4", "José Pérez Jr.", { invited: [...ALL, "Golf 10/20/2027"] }),
-  row("g5", "Ross Smith", { household: "Ross & Lu", plusOne: true, invited: [...ALL, "Bach Party 10/16–10/21/2027"], plusName: "Lu Jones", roomCovered: true, bach: { guys: ["Guest"], girls: ["Plus One"], perPerson: 1000 } }),
-  row("g6", "Celeste Giraud", { plusOne: true, plusName: "Perry Littrell Jr.", invited: [...ALL, "Bach Party 10/16–10/21/2027", "Bridal Shower 10/20/2027"], bach: { override: 0 } }),
-  row("g7", "Tess Tbd", { plusOne: true, plusName: "Theo Tbd", invited: [...ALL, "Bach Party 10/16–10/21/2027"], bach: { girls: ["Guest"], tbd: true } }),
-];
+const db = require(path.join(demoDir, "guests.js"))(row);
 const writes = [];
 
 const visits = [];
@@ -115,8 +110,9 @@ async function notion(p, { method, body }) {
     visits.unshift(page);
     return page;
   }
-  if (/^\/databases\/4ac5596e[^/]*\/query$/.test(p)) return { results: visits, has_more: false };
-  if (/^\/databases\/4ac5596e[^/]*$/.test(p)) return { properties: Object.fromEntries(["Visit", "Guest Name", "Guest ID", "Started", "Last Seen", "Minutes", "Pages", "Device", "Type", "Timeline", "Details"].map((n) => [n, {}])) };
+  const visitsDb = VISITS_DB_ID;
+  if (p === `/databases/${visitsDb}/query`) return { results: visits, has_more: false };
+  if (p === `/databases/${visitsDb}`) return { properties: Object.fromEntries(["Visit", "Guest Name", "Guest ID", "Started", "Last Seen", "Minutes", "Pages", "Device", "Type", "Timeline", "Details"].map((n) => [n, {}])) };
   if (/^\/pages\/v\d+$/.test(p) && method === "PATCH") {
     const i = visits.findIndex((x) => "/pages/" + x.id === p);
     if (i < 0) throw Object.assign(new Error("gone"), { status: 404 });

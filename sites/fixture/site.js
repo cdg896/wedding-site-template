@@ -1,44 +1,45 @@
-// Everything that makes this site Celeste & Perry's. A new client gets a copy of this folder
-// (sites/<slug>/site.js plus sites/<slug>/img/) and nothing else in the repo changes.
+// Test fixture: a made-up couple (Nora & Theo) whose example data exercises every feature. Used by `npm test`.
 
 module.exports = {
   couple: {
-    names: "Celeste & Perry",            // titles, sign-offs, link previews
-    fullNames: ["Celeste Giraud", "Perry Littrell Jr."], // invitation default; also the admins below
-    monogram: "C&P",                     // wax seal, nav, favicon
+    names: "Nora & Theo",            // titles, sign-offs, link previews
+    fullNames: ["Nora Ellis", "Theo Marsh Jr."], // invitation default; also the admins below
+    monogram: "N&T",                     // wax seal, nav, favicon
   },
-  domain: "celesteandperry.com",
-  place: "Cabo San Lucas",
+  domain: "noraandtheo.com",
+  place: "Puerto Vela",
   dateLabel: "October 2027",
-  description: "Celeste and Perry are getting married in Cabo San Lucas, October 2027.",
+  description: "Nora and Theo are getting married in Puerto Vela, October 2027.",
 
   // Countdown target, with the wedding's UTC offset.
   ceremony: "2027-10-22T16:30:00-07:00",
   timezoneOffset: "-07:00",              // wedding location, no daylight saving there
   timezone: "America/Mazatlan",          // calendar feed
   // Where the couple lives: times on the Admin tab and in the RSVP log.
-  adminTimezone: "America/Puerto_Rico",
-  adminTimezoneLabel: "Puerto Rico time",
+  adminTimezone: "America/New_York",
+  adminTimezoneLabel: "New York time",
 
   // Guest list columns whose names differ from the template's.
-  columns: { comments: "Questions/Comments for Celeste & Perry" },
+  columns: { comments: "Questions/Comments for Nora & Theo" },
 
-  admins: ["Celeste Giraud", "Perry Littrell Jr."],
+  admins: ["Nora Ellis", "Theo Marsh Jr."],
 
+  // Real Notion IDs are set as environment variables on the Vercel project
+  // (NOTION_GUEST_DB, NOTION_CONTENT_PAGE, NOTION_VISITS_DB, NOTION_RSVP_LOG, NOTIFY_USER_IDS), not kept in this repo.
   notion: {
-    guestDb: "6bd0ce0013c9471286f320c9065350f3",
-    contentPage: "3fe2dad913f381dc8cd6eb263f4ba227",
-    visitsDb: "4ac5596e6e81401a9b4856d219d9f1ee",
-    rsvpLog: "4022dad913f381c3a34bc922e98838b8",
-    notifyUserIds: ["3c82b7a7-ac8c-487a-a9af-1bc7b404423a", "211cd0cc-abc0-42f0-89d6-5fcfd9c86a3c"],
+    guestDb: "example-guests",
+    contentPage: "example-content",
+    visitsDb: "example-visits",
+    rsvpLog: "example-rsvp-log",
+    notifyUserIds: [],
   },
 
   // Optional "Don't have a password?" picker. Set to null to turn it off.
   passwordHint: {
     prompt: "Your password is the animal on your save-the-date magnet.",
     groupLabel: "Pick the animal on your magnet",
-    choices: ["Turtle", "Swordfish", "Manta", "Whale"],
-    answers: ["manta", "manta ray", "mantaray"],
+    choices: ["Turtle", "Swordfish", "Heron", "Whale"],
+    answers: ["heron", "blue heron", "blueheron"],
     wrongChoice: "Not quite. Take another look at the animal on your magnet.",
   },
 
@@ -51,8 +52,8 @@ module.exports = {
   ],
   // The RSVP's "Where you're staying" choices. Each must also be an option in the guest list's Hotel column.
   hotels: [
-    "Not booked yet", "Corazón Cabo", "Bahia Hotel & Beach House", "Casa Dorada", "Hacienda Beach Club",
-    "Sandos Finisterra", "Pueblo Bonito Rosé", "The Cape", "Montage Los Cabos", "Grand Fiesta Americana",
+    "Not booked yet", "Corazón Vela", "Bahia Hotel & Beach House", "Casa Dorada", "Hacienda Beach Club",
+    "Sandos Finisterra", "Pueblo Bonito Rosé", "The Cape", "Montage Puerto Vela", "Grand Fiesta Americana",
     "Garza Blanca", "Somewhere else",
   ],
   arrival: { min: "2027-10-10", max: "2027-10-23" },
@@ -64,7 +65,7 @@ module.exports = {
     dates: "October 16 to 21",
     tag: "Bach Party",
     defaultNights: 5,
-    image: "villa.webp",
+    image: "",
     imageAlt: "Watercolor of the villa on the cliffs above the Pacific at sunset",
     stayTitle: "The Villa",
     confirmYes: "You're in. We can't wait for the villa week.",
@@ -82,22 +83,21 @@ module.exports = {
     invitationLead: "Together with their families",
     invitationCopy: "request the pleasure of your company as they celebrate their marriage by the sea",
     invitationWhen: "Friday, the twenty-second of October<br>two thousand twenty-seven",
-    invitationWhere: "Amara De La Baja · Cabo San Lucas",
-    footerScript: "see you in Cabo",
-    weekendTitle: "Four days in Cabo",
+    invitationWhere: "Casa Mirador · Puerto Vela",
+    footerScript: "see you in Vela",
+    weekendTitle: "Four days in Vela",
     stayTitle: "Two easy zones",
-    travelTitle: "Traveling to Cabo",
+    travelTitle: "Traveling to Vela",
   },
 
   images: {
-    footer: "manta.webp",
-    preview: "preview.jpg?v=2",
-    // Watercolor on an event card, matched against the event title.
-    events: [{ match: "rehearsal", image: "" }, { match: "wedding|ceremony|amara", image: "amara.webp" }],
+    footer: "",
+    preview: "preview.png",
+    events: [],
   },
 
   // Optional illustrated map on Where to Stay: a file in this folder, or null.
-  map: "map.svg",
+  map: null,
 
   theme: {
     paper: "#fdfbf6", linen: "#f1eadc", ink: "#1a2f4c", sea: "#2b8399", lagoon: "#7fc3c9",

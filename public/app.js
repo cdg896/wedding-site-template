@@ -16,6 +16,8 @@
     const q = new URLSearchParams(location.search);
     return q.get("as") ? { id: q.get("as"), name: q.get("n") || "" } : null;
   })();
+  // Draft preview: /?drafts=1 shows sections marked [Draft] in Notion (the couple only; guests get the live page).
+  const DRAFTS = new URLSearchParams(location.search).get("drafts") === "1";
 
   async function api(path, opts = {}) {
     const res = await fetch(path, {
@@ -47,7 +49,10 @@
   async function load() {
     show("loading");
     try {
-      const data = await api(PREVIEW ? `/api/guest?as=${encodeURIComponent(PREVIEW.id)}&n=${encodeURIComponent(PREVIEW.name)}` : "/api/guest");
+      const q = new URLSearchParams();
+      if (PREVIEW) { q.set("as", PREVIEW.id); q.set("n", PREVIEW.name); }
+      if (DRAFTS) q.set("drafts", "1");
+      const data = await api("/api/guest" + (q.toString() ? "?" + q : ""));
       state = data;
       render();
       show("app");
@@ -64,13 +69,13 @@
     $("#login").hidden = true;
     $("#guestPass").value = "";
     $("#loginErr").textContent = "";
-    $("#pwPick").hidden = true;
-    $("#pwHelp").hidden = false;
+    if ($("#pwPick")) { $("#pwPick").hidden = true; $("#pwHelp").hidden = false; }
     document.querySelectorAll("#pwPick [data-pw]").forEach((b) => b.classList.remove("on"));
   }
 
   // "Don't have a password?" shows four animals; the one on the save-the-date magnet is the password.
-  $("#pwHelp").addEventListener("click", () => {
+  // Sites without a password hint (passwordHint: null) have no picker.
+  if ($("#pwHelp")) $("#pwHelp").addEventListener("click", () => {
     ev("pwhelp");
     $("#pwHelp").hidden = true;
     $("#pwPick").hidden = false;
@@ -220,7 +225,7 @@
   const when = (iso) => iso ? new Date(iso).toLocaleString("en-US", { timeZone: SITE.adminTimezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
   const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m * 10) / 10} min`);
   // A guest's name on the Admin tab opens their view of the site in a new tab (read-only, not logged).
-  const viewAs = (id, name) => `<a class="view-as" href="/?as=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}" target="_blank" rel="noopener" title="See the site as ${esc(name)}">${esc(name)}</a>`;
+  const viewAs = (id, name) => `<a class="view-as" href="/?as=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}${DRAFTS ? "&drafts=1" : ""}" target="_blank" rel="noopener" title="See the site as ${esc(name)}">${esc(name)}</a>`;
   async function loadAdmin() {
     $("#admStats").innerHTML = `<p style="grid-column:1/-1;text-align:center;font-style:italic">Loading…</p>`;
     try {
@@ -422,6 +427,7 @@
     $("#adminTab").hidden = !party.isAdmin;
     $("#previewBar").hidden = !party.previewOf;
     $("#previewName").textContent = party.previewOf || "";
+    $("#draftBar").hidden = !party.drafts;
     $("#signout").hidden = !!party.previewOf;
     if (party.previewOf) document.title = `Viewing as ${party.previewOf} · ${SITE.names}`;
     renderFootNav();

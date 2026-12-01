@@ -185,7 +185,7 @@ section.band{position:relative;padding-block:clamp(48px,8vw,96px)}
 .inv .names{display:grid;gap:0}
 .inv .names span{font-family:var(--display);font-size:clamp(2.2rem,6vw,3.3rem);line-height:1.05}
 .inv .names em{font-family:var(--display);font-style:italic;color:var(--gold);font-size:clamp(1.3rem,3vw,1.6rem);line-height:1.4}
-.inv .copy{font-family:var(--display);font-style:italic;font-size:1.1rem;max-width:34ch;color:#2f4562}
+.inv .copy{font-family:var(--display);font-style:italic;font-size:1.1rem;max-width:34ch;color:var(--ink-soft)}
 .inv .when{font-family:var(--display);font-size:1.15rem;letter-spacing:.04em}
 .inv .where{font-family:var(--label);font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
 .countdown{display:flex;gap:28px;justify-content:center;margin-top:4px}
@@ -568,6 +568,7 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
   .villa-pair .amen{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .stay-solo{max-width:680px;margin:0 auto}
+.draft-bar{background:var(--rust)}
 </style>
 </head>
 <body>
@@ -638,6 +639,10 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
     <div class="preview-bar gutter" id="previewBar" hidden>
       <span>Viewing as <b id="previewName"></b>. Nothing you do here is saved or logged.</span>
       <button type="button" id="previewClose">Close preview</button>
+    </div>
+    <div class="preview-bar draft-bar gutter" id="draftBar" hidden>
+      <span>Draft preview: sections marked [Draft] in Notion are showing. Guests still see the live page.</span>
+      <a href="/" style="color:inherit">Back to the live page</a>
     </div>
     <div class="nav-in gutter">
       <span class="mono">{{monoBold}}</span>
@@ -845,7 +850,8 @@ dl.meta dd.wfh{color:var(--sea);font-style:italic}
         <p style="text-align:center;font-style:italic;color:var(--muted);margin:-6px 0 14px">The name they typed and why it didn't work. Passwords are never saved.</p>
         <div class="adm-wrap"><table class="adm" id="admFailed"></table></div>
         <p style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px"><button class="btn ghost" type="button" id="admRefresh">Refresh</button>
-          <button class="btn ghost" type="button" id="admNotifyTest">Send a test notification</button></p>
+          <button class="btn ghost" type="button" id="admNotifyTest">Send a test notification</button>
+          <a class="btn ghost" href="/?drafts=1" target="_blank" rel="noopener">Preview drafts</a></p>
         <p id="admNotifyMsg" style="text-align:center;font-style:italic;color:var(--muted);margin-top:8px" hidden></p>
       </section>
     </div>

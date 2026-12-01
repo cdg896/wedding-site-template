@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 process.env.NODE_ENV = "development";
-process.env.SITE_PASSWORD = process.env.SITE_PASSWORD || "manta";
+process.env.SITE_PASSWORD = process.env.SITE_PASSWORD || "heron";
 process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin-dev";
 process.env.SESSION_SECRET = process.env.SESSION_SECRET || "local-dev-secret-local-dev-secret-123";
 

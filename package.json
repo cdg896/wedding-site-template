@@ -8,6 +8,6 @@
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/build.js && node dev/server.js",
-    "test": "node scripts/build.js && node dev/test.js"
+    "test": "node dev/test.js"
   }
 }
